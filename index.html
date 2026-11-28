@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Jiarong Liu — MCS student. Band keyboardist. Cat's personal assistant.</title>
+<meta name="description" content="Mathematics & Computer Science, band keyboardist, and a cat's personal assistant. This site is a terminal you can type into." />
+<meta name="theme-color" content="#07090A" />
+<link rel="icon" href="assets/img/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content="" />
+<meta property="og:site_name" content="Jiarong Liu" />
+<meta property="og:title" content="~/jiarong % whoami" />
+<meta property="og:description" content="Mathematics & Computer Science, band keyboardist, and a cat's personal assistant. This site is a terminal you can type into." />
+<meta property="og:image" content="assets/img/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Jiarong Liu — Mathematics & Computer Science, band keyboardist, cat's personal assistant." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="~/jiarong % whoami" />
+<meta name="twitter:description" content="Mathematics & Computer Science, band keyboardist, and a cat's personal assistant. This site is a terminal you can type into." />
+<meta name="twitter:image" content="assets/img/og.png" />
+
+<link rel="stylesheet" href="assets/style.css?v=85" />
+</head>
+<body>
+
+<div class="stage">
+
+  <section class="terminal" id="terminal" aria-label="终端窗口">
+    <div class="titlebar">
+      <span class="dots">
+        <button type="button" class="dot dot--r" data-dot="clear"   aria-label="清屏 / clear screen"     title="清屏 / clear screen"></button>
+        <button type="button" class="dot dot--y" data-dot="collapse" aria-label="收起 / collapse window"  title="收起 / collapse window"></button>
+        <button type="button" class="dot dot--g" data-dot="accent"  aria-label="换强调色 / change accent"  title="换强调色 / change accent"></button>
+      </span>
+      <span class="titlebar__title" id="titlebar-title">jiarong@earth — ~ — zsh</span>
+      <div class="langbar" id="langbar" role="group" aria-label="Language / 语言">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screen">
+      <div id="content" role="log" aria-live="polite" aria-label="终端输出"></div>
+      <noscript><p class="noscript">这台终端需要 JavaScript 才能启动，请在浏览器中启用脚本后刷新。</p></noscript>
+    </div>
+
+    <div class="footer">
+      <form class="promptline" id="form" autocomplete="off">
+        <span class="prompt" id="prompt" aria-hidden="true">~/site %</span>
+        <span class="editable">
+          <span id="measure" aria-hidden="true"></span>
+          <span id="cursor" aria-hidden="true"></span>
+          <input id="cmd" type="text" aria-label="终端命令输入，回车执行"
+                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+        </span>
+      </form>
+      <p class="hint" id="hint"></p>
+    </div>
+  </section>
+
+  <nav class="cmdbar" id="cmdbar" aria-label="快捷命令 / quick commands"></nav>
+
+  <section class="panel" aria-label="输出日志">
+    <div class="panel__head"><b id="log-head">输出日志 / output log</b><span id="log-sub">这个网站是活的</span></div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section class="keys" aria-label="快捷键">
+    <div class="panel__head"><b id="keys-head">快捷键 / shortcuts</b><span id="keys-sub">键盘全程可用</span></div>
+    <div class="keys__grid" id="keys-grid"></div>
+    <p class="keys__note" id="keys-note"></p>
+  </section>
+
+</div>
+
+<script src="assets/content.js?v=85"></script>
+<script src="assets/ascii.js?v=85"></script>
+<script src="assets/app.js?v=85"></script>
+</body>
+</html>
