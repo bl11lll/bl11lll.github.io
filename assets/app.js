@@ -177,7 +177,7 @@
     }
     return null;
   }
-  /* 素材标题一律英文，注解（讲解）跟界面语言走。
+  /* 标题素材英文，批注跟随语言。
   想让标题也随语言：libTitle() 换回 S.lang === 'zh' 判断即可 */
   function libNote(it){
     if(!it){ return ''; }
@@ -836,7 +836,7 @@
   function pwdRun(args){
     /* pwd 显示真实目录。旧的诗意两行在 content.js 的 pwd 块里，取消注释可恢复 */
     var arg = (args || []).join(' ').trim();
-    /* 彩蛋：pwd jiarong —— 显示"地球"那条信息 */
+    /* 彩蛋 */
     if(arg === 'jiarong'){ return L('pwd'); }
     if(arg){
       return ['  ' + (S.lang === 'zh'
@@ -1862,7 +1862,7 @@
     sheetBody.innerHTML = (sheetMode === 'hist') ? sheetHtmlHistory() : sheetHtmlMain();
     sheetEl.hidden = false;
     if(sheetScrim){ sheetScrim.hidden = false; }
-    /* 收起软键盘，免得把抽屉顶出屏幕 */
+    /* 收起软键盘*/
     try{ inputEl.blur(); }catch(e){}
   }
   function closeSheet(focus){
