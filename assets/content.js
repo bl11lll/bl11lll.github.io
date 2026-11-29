@@ -1,17 +1,10 @@
 /* ==========================================================================
    content.js —— 全站唯一内容入口
    --------------------------------------------------------------------------
-   以后你要改字，只改这个文件。别的都不用动。
-
-   标记语法：
-     {{g|文字}}  荧光绿   {{a|文字}}  琥珀
-     {{c|文字}}  青       {{d|文字}}  暗灰
-     {{m|文字}}  邮箱（自动变成可点链接）
-     {{u|地址|文字}}  链接
-   一行一个字符串；空字符串 = 空行。
-   写成对象 { art: [ ... ] } 的行 = 等宽图形（不换行、不折行）。
-
-   简历部分：cvDoc 是唯一来源，终端里的 cv 命令和 A4 打印页都由它生成。
+   改字只改这个文件。标记语法：
+     {{g|文字}} 荧光绿 · {{a|}} 琥珀 · {{c|}} 青 · {{d|}} 暗灰
+     {{m|文字}} 邮箱（自动变链接） · {{u|地址|文字}} 链接
+   一行一个字符串，空字符串 = 空行；{ art: [...] } 的行 = 等宽图形。
    ========================================================================== */
 
 window.SITE = {
@@ -21,8 +14,7 @@ window.SITE = {
 
   /* ── 浏览器标签页 / 分享描述 ───────────────────────────────────────── */
   meta: {
-    /* 浏览器标题定成终端提示符这一串，**中英文一样**。
-       tagline 不再拼进标题，它仍然用在 index.html 的 og:description 里。 */
+    /* 标题中英同值。tagline 仍用在 index.html 的 og:description */
     title:      { en: '~/jiarong % whoami', zh: '~/jiarong % whoami' },
     tagline:    { en: "MCS student. Band keyboardist. Cat's personal assistant.",
                   zh: '数学与计算机系在读 · 乐队键盘手 · 铲屎官' },
@@ -35,13 +27,13 @@ window.SITE = {
     host:   'jiarong@earth — ~ — zsh',
     prompt: '~/site %',
     hint: {
-      /* 在「动画…」那一句前面加一条 help 提示（EN/ZH 同步） */
+      /* 动画前先给一条 help 提示 */
       en: 'Type <b>help</b> for all commands · Type <b>cat README.md</b> for the manual · <b>ls</b> or <b>tree</b> to look around · press any key to skip the intro',
       zh: '输入 <b>help</b> 查看所有可用指令 · 输入 <b>cat README.md</b> 看使用说明 · 想看有什么？输入 <b>ls</b> 或 <b>tree</b> 探探路 · 动画按任意键可跳过'
     }
   },
 
-  /* ── 开机图形（沿用 C6 原版，不改） ───────────────────────────────── */
+  /* ── 开机图形（沿用 C6 原版） ─────────────────────────────────── */
   ascii: {
     avatar: [
       '      .-""""""-.',
@@ -54,11 +46,10 @@ window.SITE = {
       '    |           |',
       '     \\_________/'
     ]
-    /* 画廊素材（guitar / swim / cat / 新收的那些）搬去了「素材库」——
-       由 素材库\build-assets.ps1 生成到 assets/ascii.js，站点不再手写。 */
+    /* 画廊素材由 素材库\build-assets.ps1 生成到 assets/ascii.js */
   },
 
-  /* ── 画廊：清单由 assets/ascii.js 自动生成（见「素材库」） ───────────── */
+  /* ── 画廊：清单由 assets/ascii.js 自动生成 ───────────────────────── */
   gallery: {
     en: [
       '  {{g|----- gallery/ -----}}',
@@ -78,8 +69,8 @@ window.SITE = {
     ]
   },
 
-  /* ── ls 目录时的附注（photos/ 和 gallery/ 各一句）─────────────────
-     outside = 从外面 ls 这个目录时；inside = 已经在里面 ls 时。 */
+  /* ── ls 目录时的附注 ────────────────────────────────────────────
+       outside = 在外面 ls 这个目录 · inside = 已经在里面 ls */
   lsnote: {
     photos: {
       outside: {
@@ -164,9 +155,7 @@ window.SITE = {
   /* ── 命令 ─────────────────────────────────────────────────────────── */
   /* ── 读我：使用说明 + 内容简介 ─────────────────────────────────── */
   readme: {
-    /* 这里只写最常用的几件事：命令清单、cd 怎么用、探索指南、快捷键。
-       cd 的几种写法、TAB 补全的细节、TREE 的用法都不在这儿展开 ——
-       功能都在 app.js 里，只是文档里省了。 */
+    /* 只写常用几件事：命令清单、cd、探索指南、快捷键 */
     en: [
       '  {{g|----- README.md -----}}',
       '',
@@ -186,8 +175,7 @@ window.SITE = {
       '',
       '  {{a|HOW TO USE cd}}',
       '    {{c|cd /path/to/dir}}      change folder',
-      /* ↓↓↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery
-         —— 按「下线不删」保留，取消注释即可恢复
+      /* ↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery，取消注释可恢复
          '    {{c|cd ../..}}            two levels up',
          '    {{c|cd /gallery}}         from the root, no matter where you are',
          '    {{c|cd ~}}                back to ~/site', */
@@ -209,8 +197,7 @@ window.SITE = {
       '  {{a|TAB COMPLETION IN 30 SECONDS}}',
       '    type {{c|cat ga}} then press {{c|Tab}} → {{c|cat gallery/}} (the trailing slash means: folder)',
       '    press it again and you are one level deeper: {{c|cat gallery/game/}}',
-      /* ↓↓↓ 已下线的原文：从「候选不止一个时开始
-         tab 这一部分的末尾都去掉」）—— 按「下线不删」保留，取消注释即可恢复
+      /* ↓ 已下线的原文：Tab 补全的其余说明，取消注释可恢复
          '    when several candidates match, they are all listed - press {{c|Esc}} to cancel',
          '    {{c|cat}} completes files and folders; {{c|tree}}, {{c|cd}} and {{c|ls}} complete folders only',
          '    the other commands ({{c|about}}, {{c|hobbies}}...) take no arguments - {{c|Tab}} just says so',
@@ -219,8 +206,7 @@ window.SITE = {
       '    after {{c|cd gallery}}, completion follows where you are: {{c|cat ba}} → {{c|cat balatro.txt}}',
       '',
       '  {{a|MOBILE}}',
-      /* ↓↓↓ 已下线的原文：「tree 怎么用这一段也全部去掉」
-         —— 按「下线不删」保留，取消注释即可恢复
+      /* ↓ 已下线的原文：TREE 怎么用，取消注释可恢复
          '  {{a|HOW TO USE TREE}}',
          '    {{c|tree}}                 the whole directory tree',
          '    {{c|tree gallery}}         just the gallery/ level',
@@ -255,8 +241,7 @@ window.SITE = {
       '',
       '  {{a|cd 怎么用}}',
       '    {{c|cd /path/to/dir}}      进入指定目录',
-      /* ↓↓↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery
-         —— 按「下线不删」保留，取消注释即可恢复
+      /* ↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery，取消注释可恢复
          '    {{c|cd ../..}}            往上两层',
          '    {{c|cd /gallery}}         不管在哪，都从根目录算',
          '    {{c|cd ~}}                回到 ~/site', */
@@ -278,7 +263,7 @@ window.SITE = {
       '  {{a|TAB 补全怎么用}}',
       '    敲 {{c|cat ga}} 按 {{c|Tab}} → {{c|cat gallery/}}（末尾斜杠 = 这是个文件夹）',
       '    再按一次就进到这一层：{{c|cat gallery/game/}}',
-      /* ↓↓↓ 已下线的原文 —— 按「下线不删」保留
+      /* ↓ 已下线的原文：Tab 补全的其余说明，取消注释可恢复
          '    候选不止一个时会把候选都列出来，按 {{c|Esc}} 取消',
          '    {{c|cat}} 补文件和文件夹；{{c|tree}}、{{c|cd}}、{{c|ls}} 只补文件夹',
          '    其他命令（{{c|about}}、{{c|hobbies}}…）不接受参数，按 {{c|Tab}} 只会提示一句',
@@ -287,7 +272,7 @@ window.SITE = {
       '    {{c|cd gallery}} 之后，补全跟着当前目录走：{{c|cat ba}} → {{c|cat balatro.txt}}',
       '',
       '  {{a|移动端适配}}',
-      /* ↓↓↓ 已下线的原文 —— 按「下线不删」保留
+      /* ↓ 已下线的原文：TREE 怎么用，取消注释可恢复
          '  {{a|TREE 怎么用}}',
          '    {{c|tree}}                 整棵目录树',
          '    {{c|tree gallery}}         只看 gallery/ 这一层',
@@ -603,19 +588,18 @@ window.SITE = {
   },
 
   catmap: {
-    /* 中文输入别名已全部停用。
-       下面带 /* 的行是停用项的原文，取消注释即可恢复。 */
+    /* 中文输入别名已停用。下面带 /* 的行取消注释即可恢复 */
     'README.md':     'readme',
     /* '使用说明.md':    'readme', */
     /* '读我.md':        'readme', */
     /* 'resume.md':     'cv',   简历相关暂时不展示 */
     /* '简历.md':   'cv',   简历相关暂时不展示 */
     /* 'cv':        'cv',   简历相关暂时不展示 */
-    /* work 命令已下线（2026-11-26），需要时取消下面三行注释即可恢复 */
+    /* work 命令已下线，取消下面三行注释即可恢复 */
     /* 'stage.md':  'work', */
     /* 'stage':     'work', */
     /* '台上':       'work', */
-    /* 'made':      'hobbies',   爱好文件夹入口暂时不展示（2026-11-26），需要时取消这两行注释 */
+    /* 'made' 入口暂时不展示，取消这两行注释即可恢复 */
     /* 'made/':     'hobbies', */
     'photos':    'photos',
     'photos/':   'photos',
@@ -629,7 +613,7 @@ window.SITE = {
     /* '画廊/吉他.txt':       'gallery:guitar', */
     /* '画廊/游泳.txt':       'gallery:swim', */
     /* '画廊/猫.txt':         'gallery:cat', */
-    /* 裸文件名也能直接打开（配合 gallery/ 里的路径提示） */
+    /* 裸文件名也能直接打开 */
     'guitar.txt':  'gallery:guitar.txt',
     'swim.txt':    'gallery:swim.txt',
     'cat.txt':     'gallery:cat.txt',

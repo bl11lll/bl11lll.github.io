@@ -1,22 +1,14 @@
-/* ==========================================================================
-   app.js — 终端引擎
-   --------------------------------------------------------------------------
-   读 window.SITE，渲染到终端。所有文案都在 content.js 里。
-   ========================================================================== */
+/* app.js — 终端引擎：读 window.SITE 渲染到终端，文案都在 content.js */
 
 (function(){
   "use strict";
 
   var S = window.SITE;
 
-  /* ── 当前目录（cd）──────────────────────────────────────────────────
-     原始终端逻辑：提示符跟着当前目录走，路径都相对它解析。
-     CWD 是相对站点根 ~/site 的路径：'' = 根，'gallery/life' = gallery/life。*/
+  /* 当前目录。相对站点根 ~/site：'' = 根，'gallery/life' = gallery/life */
   var CWD = '';
 
-  /* 提示符：~/site % / ~/site/gallery %
-     窄屏（≤639px，跟 CSS 的移动端断点一致）路径太长时截成 …/life %，
-     免得提示符把输入框挤没了。 */
+  /* 提示符。窄屏（≤639px）路径太长截成 …/life %，免得挤掉输入框 */
   var NARROW_MAX = 640;
   function isNarrow(){
     return (window.innerWidth || 9999) <= NARROW_MAX;
@@ -37,8 +29,7 @@
     }
     return base + ' %';
   }
-  /* 把用户敲的路径解析成**相对站点根**的绝对路径（相对当前目录）。
-     '/gallery' 从根算，'gallery' 从当前目录算，'..' 往上一层。 */
+  /* 路径 → 相对站点根的绝对路径。'/gallery' 从根算，'gallery' 从当前算，'..' 上一层 */
   function absPath(p){
     var s = String(p == null ? '' : p).trim();
     var base = '';
@@ -103,21 +94,19 @@
     return segs;
   }
 
-  /* 「更新」日期 = **站点文件自己的最后修改时间 − 5 天**。
-     用 `document.lastModified`（来自 HTTP 的 Last-Modified —— 服务器/文件的时间，
-     **不是访客电脑的日期**），所以访客把系统时间改成 1988 也影响不到它。
-     取不到就回退到写死的日期。 */
+  /* 「更新」日期 = 站点文件最后修改时间 − 5 天（document.lastModified，与访客时区无关）
+  取不到就回退到写死的日期 */
   var UPDATED_FALLBACK = '2026-11-23';
   function updatedDate(){
     var t = 0;
     try{ t = (document.lastModified ? Date.parse(document.lastModified) : 0); }catch(e){ t = 0; }
     if(!t || isNaN(t)){ return UPDATED_FALLBACK; }
     var d = new Date(t - 5 * 24 * 3600 * 1000);
-    /* 用 UTC 取年月日：不受访客所在时区影响 */
+    /* 用 UTC 取年月日 */
     var y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
     return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
   }
-  /* 把 {{updated|}} 换成算出来的日期（数组和字符串都处理） */
+  /* 把 {{updated|}} 换成算出来的日期 */
   function fillDynamic(v){
     if(typeof v === 'string'){ return v.replace(/\{\{updated\|\}\}/g, updatedDate()); }
     if(Array.isArray(v)){ return v.map(fillDynamic); }
@@ -146,14 +135,13 @@
   }
 
   /* ── ASCII 素材库 ────────────────────────────────────────────────────
-     素材住在 assets/ascii.js —— 由「素材库\build-assets.ps1」从
-     素材库\素材\*.txt 自动生成。所以加新素材**不用改任何代码**。 */
+  素材由「素材库\build-assets.ps1」生成到 assets/ascii.js，加素材不用改代码 */
   function libItems(){
     var lib = window.ASCII_LIB;
     return (lib && lib.items) ? lib.items : [];
   }
-  /* 素材头写 hidden=1 的素材：**完全不出现在**画廊清单、目录树和 Tab 补全里，
-     cat 也打不开（当作不存在）。hobbies 用的是 libFind()，不受影响。*/
+  /* hidden=1 的素材不出现在清单、目录树、Tab 补全里，cat 也打不开。
+  hobbies 走 libFind()，不受影响 */
   function libVisibleItems(){
     var items = libItems();
     var out = [];
@@ -165,8 +153,7 @@
   }
   function libFind(key){
     if(!key){ return null; }
-    /* 文件名**一定要带扩展名** —— cat guitar.txt 可以，cat guitar 不行。
-       所以这里按原样比对，只认带 .txt 的写法。 */
+    /* 文件名必须带扩展名：cat guitar.txt 可以，cat guitar 不行 */
     var k = String(key).trim();
     if(k.slice(-4) !== '.txt'){ return null; }
     /* 只认英文路径。
@@ -180,8 +167,7 @@
       if(String(it.path || '') === k){ return it; }                      /* gallery/life/guitar.txt */
       if(it.sub && (String(it.sub) + '/' + String(it.file)) === k){ return it; }   /* life/guitar.txt */
       if(String(it.file || '') === k){ return it; }                      /* guitar.txt */
-      /* 中文书名不再当命令；
-         中文书名只用于画廊清单的显示，不影响使用。 */
+      /* 中文书名只用于画廊显示，不当命令用 */
       /* if(it.title && it.title.zh && String(it.title.zh).toLowerCase() === k){ return it; } */
       if(it.aliases){
         for(var a=0; a<it.aliases.length; a++){
@@ -191,10 +177,8 @@
     }
     return null;
   }
-  /* ASCII 素材库的**标题一律英文**，但**注解（讲解）跟着界面语言走**。
-     —— 清单第一列是文件名（英文），图下那行讲解在中文界面显示中文。
-     想把标题也改成随语言：把 libTitle() 换回 S.lang === 'zh' 判断即可
-     （素材库的中文标题 / 中文注解都还在 assets/ascii.js 里，没删）。 */
+  /* 素材标题一律英文，注解（讲解）跟界面语言走。
+  想让标题也随语言：libTitle() 换回 S.lang === 'zh' 判断即可 */
   function libNote(it){
     if(!it){ return ''; }
     if(S.lang === 'zh'){ return (it.note && it.note.zh) || (it.title && it.title.zh) || ''; }
@@ -283,8 +267,7 @@
     return out;
   }
   function asciiList(){
-    /* `ascii` 指令已下线 —— 素材清单改由 `cat gallery` 呈现。
-       这段保留只为将来万一要恢复，一行注释即可接回去。 */
+    /* ascii 指令已下线（清单改由 cat gallery 呈现），取消注释可恢复 */
     var items = libItems();
     var out = ['  {{g|----- ' + (S.lang === 'zh' ? 'ASCII 素材库' : 'ASCII LIBRARY') + ' -----}}', ''];
     items.forEach(function(it){
@@ -299,14 +282,7 @@
     out.push('');
     return out;
   }
-  /* tree 里的素材部分：按 root / sub 分层渲染
-     photos/
-       ├── film/
-       │   ├── tree.txt
-     gallery/
-       ├── game/
-       │   └── ...
-  目录顺序固定 photos → gallery。 */
+  /* tree 的素材部分：按 root / sub 分层渲染，目录顺序 photos → gallery */
   function libTreeRows(){
     var items = libVisibleItems();
     var roots = {}, rootOrder = [];
@@ -330,8 +306,7 @@
     });
     var rows = [];
     rootOrder.forEach(function(r, ri){
-      /* 素材树后面还跟着 notes.md（content.js 的 tree 区块），
-         所以这里的根目录**都不是最后一项** —— 竖线要一直连到 notes.md。*/
+      /* 素材树后面还有 notes.md，竖线要一直连到它 */
       var lastRoot = false;
       var g = roots[r];
       /* 这一层往下用的前缀：最后一个用空格，其余用竖线 */
@@ -425,12 +400,9 @@
     return out;
   }
   function treeLines(dir){
-    /* tree 只看**当前路径** —— 打印**当前文件夹**下面那整棵目录树
-       （不是从根目录开始）。
-       `tree <dir>`（看某个指定文件夹）这个功能已下线，
-       原文保留在下面，取消注释即可恢复。 */
+    /* tree 只打当前文件夹下面那整棵树。tree <dir> 已下线，取消注释可恢复 */
     dir = (dir || '').trim();
-    /* ↓↓↓ 已下线的旧功能：`tree <dir>` —— 注释掉，不删
+    /* ↓ 已下线的 tree <dir>，取消注释可恢复
     if(dir){
       var oldTarget = absPath(dir);
       if(fsFileAt(oldTarget)){
@@ -440,7 +412,7 @@
       }
       if(oldTarget){ return treeRowsIn(oldTarget); }
     }
-    ↑↑↑ 已下线的旧功能 */
+    ↑ 已下线的 tree <dir> */
     var target = CWD;
     if(target){ return treeRowsIn(target); }
     var src = cmdText('tree');
@@ -455,10 +427,8 @@
 
   /* ── 打印引擎 ────────────────────────────────────────────────────── */
   var fast = false;
-  /* 「进入界面」的记忆：开机动画**只在进入界面时播一次**，
-     之后切换语言**一律不再重播**。
-     刷新页面 = 一次新的进入 → 又会播。
-     必须是内存变量 —— 用 localStorage 的话刷新就不播了，跟「每次进入只播一次」相反。 */
+  /* 开机动画只在进入界面时播一次，切语言不重播，刷新 = 新的一次。
+  必须用内存变量：localStorage 会让刷新也不播 */
   var introPlayed = false;
   var booting = false;      /* 正在跑开机动画 */
   var bootSkip = false;     /* 用户在开机动画里按了键 → 本次跳过 */
@@ -503,7 +473,7 @@
     if(item && item.artgroup){ return typeArtGroup(item.artgroup, speed); }
     var isArt = (typeof item === 'object' && item !== null && item.art);
     var rawText = isArt ? '' : String(item);
-    /* {{e|}} = 条目行：描述列固定在第 23 列，浏览器自动折行也回到这一列 */
+    /* {{e|}} = 条目行：描述列固定在第 23 列，自动折行也回到这一列 */
     var isEntry = rawText.indexOf('{{e|}}') >= 0;
     var el = newLine(isArt ? ('art' + (item.cls ? ' ' + item.cls : '')) : (isEntry ? 'entry' : ''));
 
@@ -558,17 +528,15 @@
     return nextSeg();
   }
 
-  /* 整块 ASCII 素材：一个容器装下所有行，共用一个横向滚动条 */
+  /* 整块素材装一个容器，共用一个横向滚动条 */
   function typeArtGroup(g, speed){
     if(speed === undefined || speed === null){ speed = 3; }
     var box = document.createElement('div');
     box.className = 'artbox' + (g.cls ? ' ' + g.cls : '');
     contentEl.appendChild(box);
     scrollBottom();
-    /* 打印速度按**这张图有多大**来定：
-         · 总字符 <= 500（小图）→ 原速，每字 3ms
-         · 总字符 >  500（大图）→ 一次多吐几个字，整张压到 ~600ms 以内
-       宽图（w > 56）走 instant 瞬显分支，不受影响。 */
+    /* 打印速度按图的大小分档：≤500 字每字 3ms；>500 字一次多吐几个字，整张压到 ~600ms。
+    宽图（w > 56）走 instant，不受影响 */
     var artLines = g.lines || [];
     var indentLen = (g.indent || '').length;
     var totalChars = 0;
@@ -664,15 +632,12 @@
     return out;
   }
 
-  /* ls/cd/cat 现在走 fsBuild() 的真文件系统，这几个旧函数没人调用了。
-     按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
+  /* ls/cd/cat 走 fsBuild() 的真文件系统，这几个旧函数没人调用了，取消注释可恢复 */
   function lsLines(){ return L('files'); }
 
-  /* ── 虚拟文件系统（原始终端逻辑）──────────────────────────────────
-     根目录 ~/site 里有两个文件夹（gallery/、photos/）和两个文件
-     （README.md、notes.md）。素材库里的文件按 assets/ascii.js 的
-     path 归到对应目录。**隐藏素材**（hidden=1）不出现在列表里，
-     但仍可以直接 cat 打开。 */
+  /* ── 虚拟文件系统 ─────────────────────────────────────────────
+     根目录有 gallery/、photos/ 和 README.md、notes.md。
+  素材按 assets/ascii.js 的 path 归位，hidden=1 的不列出来 */
   var FS_CACHE = null;
   function fsBuild(){
     if(FS_CACHE){ return FS_CACHE; }
@@ -715,14 +680,14 @@
     FS_CACHE = map;
     return map;
   }
-  /* 某个目录的**直接子项**；目录不存在返回 null */
+  /* 某个目录的直接子项；不存在返回 null */
   function fsChildren(dir){
     var node = fsBuild()[dir || ''];
     if(!node){ return null; }
     return node;
   }
   function fsIsDir(dir){ return !!fsChildren(dir); }
-  /* 某个路径是不是一个文件（精确路径） */
+  /* 某个路径是不是文件（精确路径） */
   function fsFileAt(path){
     var p = String(path || '');
     var parts = p.split('/');
@@ -735,7 +700,7 @@
     }
     return null;
   }
-  /* ls 的输出：一行式短名，文件夹带 /，文件带后缀 */
+  /* ls 输出：一行式短名，文件夹带 / */
   function lsRun(args){
     var arg = (args.join(' ')).trim();
     var target = arg ? absPath(arg) : CWD;
@@ -757,7 +722,7 @@
       items.push(f.name);
     });
     var out = packLines(items);
-    /* photos/ 和 gallery/ 附一句说明（在外面和在里面说法不同） */
+    /* photos/ 和 gallery/ 各附一句说明 */
     if(target === 'photos' || target === 'gallery'){
       var key = (CWD === target) ? 'inside' : 'outside';
       var note = L('lsnote.' + target + '.' + key);
@@ -765,7 +730,7 @@
     }
     return out;
   }
-  /* cd：切换当前目录；没有参数 = 回家（根目录） */
+  /* cd：切目录；不带参数 = 回根 */
   function cdRun(args){
     var arg = (args.join(' ')).trim();
     var target;
@@ -791,28 +756,21 @@
     if(promptEl){ promptEl.textContent = currentPrompt(); }
   }
 
-  /* catmap 查找：文件名一律**不区分大小写**。
-     catmap 的键跟 ls / 目录树里显示的大小写保持一致（比如 README.md），
-     所以手敲 `cat readme.md`、`cat README.md`、`cat ReadMe.md` 都能开。
-
-     cat 走 fsBuild() 的真文件系统，这个函数没人调用了 ——
-     按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
+  /* catmap 查找：文件名不区分大小写。这个函数没人调用了，取消注释可恢复 */
   function catmapLookup(name){
-    /* 文件查找**区分大小写**（README.md 就是 README.md），
-       也不再允许少打扩展名（cat readme 不再等于 cat README.md）。 */
+    /* 文件查找区分大小写，也不允许少打扩展名 */
     var k = String(name).trim();
     if(S.catmap[k]){ return S.catmap[k]; }
     return '';
   }
 
-  /* cat：只读文件（原始终端逻辑）。
-     路径相对**当前目录**解析；找不到再退回「按文件名全库搜索」（老习惯）。
-     cat 到文件夹 = 报错，不是列目录。 */
+  /* cat：只读文件。路径相对当前目录解析，找不到再全库按文件名搜；
+  cat 到文件夹报错，不列目录 */
   function catRun(args){
     var name = (args.join(' ')).trim();
     if(!name){ return L('catusage'); }
     var target = absPath(name);
-    /* 文件夹 → 报错 */
+    /* cat 到文件夹 → 报错 */
     if(fsIsDir(target)){
       var p = name;
       var head = (S.lang === 'zh'
@@ -825,8 +783,7 @@
     }
     var f = fsFileAt(target);
     if(!f && name.indexOf('/') < 0){
-      /* 光一个文件名 → 在素材库里找同名文件（老习惯：cat guitar.txt）。
-         README.md / notes.md 不参与 —— 它们只在根目录（原始终端逻辑）。 */
+      /* 光一个文件名 → 在素材库里找同名文件。README.md / notes.md 不参与 */
       var all = fsBuild(), found = null;
       for(var key in all){
         if(!Object.prototype.hasOwnProperty.call(all, key)){ continue; }
@@ -839,8 +796,7 @@
       f = found;
     }
     if(!f && name.indexOf('/') >= 0){
-      /* 少写了一级的写法：cat game/tomb_raider.txt（真实路径是
-         gallery/game/tomb_raider.txt）—— 老的简写习惯，保留。 */
+      /* 少写了一级的写法：cat game/tomb_raider.txt（真实路径在 gallery/game/ 下） */
       var items2 = libItems();
       for(var m = 0; m < items2.length; m++){
         var it2 = items2[m];
@@ -850,9 +806,8 @@
         }
       }
     }
-    /* 隐藏素材（hidden=1）**彻底 cat 不出来** —— 一律当作不存在
-       （No such file or directory）。
-       注意：hobbies 命令内部用 libFind() 直接取素材画图，不走这里 —— 猫还在。 */
+    /* 隐藏素材彻底 cat 不出来（一律当作不存在）。
+    hobbies 走 libFind() 直接取素材画图，猫还在 */
     if(f && f.hidden){ f = null; }
     if(!f){
       var out = L('catmissing').map(function(s){ return s.replace('%FILE%', name); });
@@ -879,9 +834,7 @@
   }
 
   function pwdRun(args){
-    /* 现在的 pwd 是**真的**：显示当前所在目录（原始终端逻辑）。
-       旧的诗意两行（/home/bed/jiarong…）留在 content.js 的 pwd 块里，
-       需要时把下面这行取消注释即可恢复。 */
+    /* pwd 显示真实目录。旧的诗意两行在 content.js 的 pwd 块里，取消注释可恢复 */
     var arg = (args || []).join(' ').trim();
     /* 彩蛋：pwd jiarong —— 显示"地球"那条信息 */
     if(arg === 'jiarong'){ return L('pwd'); }
@@ -907,7 +860,7 @@
     } }];
   }
 
-  /* ── 简历渲染（终端版，由 cvDoc 生成） ───────────────────────────── */
+  /* ── 简历渲染（由 cvDoc 生成） ─────────────────────────────────── */
   function padTo(s, n){
     var out = s;
     while(out.length < n){ out += ' '; }
@@ -987,12 +940,12 @@
 
   var COMMANDS = {
 
-    /* cd：切换目录（真·终端逻辑）；cd 不带参数 = 回根目录 */
+    /* cd：切目录；不带参数 = 回根 */
     cd: function(args){ return cdRun(args); },
     help:    function(){ return helpLines(); },
     about:   function(){ return cmdText('about'); },
     // cv:      function(){ return renderCvDoc(); },   /* 简历相关暂时不展示 */
-    /* work 命令已下线：需要时取消注释即可恢复 */
+    /* work 命令已下线，取消注释可恢复 */
     // work:    function(){ return cmdText('work'); },
     hobbies: function(){
       var zh = (S.lang === 'zh');
@@ -1079,10 +1032,9 @@
   var chain = Promise.resolve();
   var cmdLog = [];
 
-  /* ── 打印中禁止切换语言 ─────────────────────
-     打字动画播到一半换语言，正在打的行和重绘的行会串在一起（内容错乱）。
-     所以只要还有输出在排队（pending > 0），就把 EN / 中 两个按钮锁掉，
-     打完再放开。 */
+  /* ── 打印中禁止切语言 ─────────────────────
+     动画播到一半换语言会让半行英文半行中文。
+  pending > 0 时锁住 EN / 中，打完再放开 */
   function isPrinting(){ return pending > 0; }
   function syncLangBarState(){
     var busy = isPrinting();
@@ -1122,8 +1074,7 @@
     var isCat = (name === 'cat');
     if(!isCat){ logCmd(name); }
     return Promise.resolve(fn(args)).then(function(out){
-      /* cat 的日志按**结果**记：跑完再记，失败记 warning，成功才记 ok。
-         （之前是执行前无条件记「ok 读取文件 X」，文件不存在也照样记 ok，误导。） */
+      /* cat 的日志按结果记：失败 warning，成功 ok */
       if(isCat){
         var body = (out || []).join('\n');
         var failed = /No such file or directory|Is a directory|command not found/.test(body);
@@ -1147,38 +1098,31 @@
     histIndex = history.length;
   }
 
-  /* Tab 补全池（第二个词起）：catmap 的全部键 + 素材库里的每一张
-     —— id、文件名、`gallery/<文件>`、别名，让新素材不用改 catmap 也能补全。
-
-     Tab 直接走 fsBuild() 的目录树，这个池子没人调用了 ——
-     按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
+  /* Tab 补全池：catmap 的键 + 素材库每一张。
+  complete() 直接走目录树，这个池子没人调用了，取消注释可恢复 */
   function catPool(){
     var pool = Object.keys(S.catmap).slice();
     function push(x){ if(x && pool.indexOf(x) < 0){ pool.push(x); } }
     libItems().forEach(function(it){
-      /* 只收**带扩展名**的写法：cat file 不等于 cat file.txt */
+      /* 只收带扩展名的写法：cat file 不等于 cat file.txt */
       if(it.path){ push(it.path); }        /* gallery/game/tomb_raider.txt */
       if(it.file){ push(it.file); }        /* tomb_raider.txt */
     });
     return pool;
   }
 
-  /* 每个命令的参数类型，决定按 Tab 补什么：
-     'path' = 目录 + 文件都补（cat）
-     'dir'  = 只补文件夹（tree、cd、ls）
-     'arg'  = 接参数但不补路径（pwd jiarong）
-     不在表里 = 不接受参数，按 Tab 只给一句提示 */
-  /* tree 不再接受参数（只打当前路径），所以从表里去掉 ——
-     按 Tab 会走「不接受参数」那一支。 */
+  /* 命令的参数类型，决定 Tab 补什么：
+     'path' 文件夹+文件都补（cat）· 'dir' 只补文件夹（cd、ls）
+  'arg' 接参数但不补路径（pwd jiarong）· 不在表里 = 不接受参数 */
+  /* tree 不再接受参数，所以不在表里 */
   var ARG_KIND = { cat:'path', cd:'dir', ls:'dir', pwd:'arg' };
   function complete(){
     var v = inputEl.value;
     var parts = v.split(/\s+/);
     var isFirst = parts.length === 1;
     var typed = parts[parts.length-1];
-    /* 补全**区分大小写**：cat R 只补 README.md，cat r 才是 recital.txt。
-       命令名全是小写，命令补全仍不区分大小写。
-       文件/目录**只补当前这一层**：cat ga → cat gallery/ */
+    /* 补全区分大小写：cat R 只补 README.md。命令名不区分大小写；
+    文件/目录只补当前层：cat ga → cat gallery/ */
     var matches = [];
     if(isFirst){
       matches = COMMAND_NAMES.filter(function(c){
@@ -1188,11 +1132,11 @@
       var cmdName = (parts[0] || '').toLowerCase();
       var kind = ARG_KIND[cmdName];
       if(kind === 'arg'){
-        /* 接参数但不补路径（pwd jiarong）：按 Tab 不乱补，也不提示 */
+        /* 接参数但不补路径：按 Tab 不乱补，也不提示 */
         return;
       }
       if(kind !== 'path' && kind !== 'dir'){
-        /* 这个命令**不接受参数**：按 Tab 不乱补，给一句提示就好 */
+        /* 不接受参数：按 Tab 给一句提示 */
         enqueue(function(){
           return printLines(['  ' + (S.lang === 'zh'
             ? '{{d|' + cmdName + ' 不接受参数，直接回车就行。}}'
@@ -1203,14 +1147,12 @@
       var slash = typed.lastIndexOf('/');
       var base = slash >= 0 ? typed.slice(0, slash + 1) : '';
       var name = slash >= 0 ? typed.slice(slash + 1) : typed;
-      /* 目录按**当前目录**解析（原始终端逻辑）：cd gallery 之后，cat ga
-         找的是 gallery/ 里的东西，不是根目录的。 */
+      /* 目录按当前目录解析：cd gallery 之后，cat ga 找的是 gallery/ 里的 */
       var dirAbs = absPath(base.replace(/\/$/, ''));
       var node = fsChildren(dirAbs);
       if(node){
         var cands = [];
-        /* tree / cd / ls 的参数是**目录**，所以只补文件夹；
-           cat 的参数是文件，目录和文件都补。*/
+        /* cd / ls 的参数是目录，只补文件夹；cat 两者都补 */
         var onlyDirs = (kind === 'dir');
         node.dirs.forEach(function(s){ cands.push(base + s + '/'); });
         if(!onlyDirs){
@@ -1242,7 +1184,7 @@
       syncCursor();
       enqueue(function(){
         echoCommand(inputEl.value);
-        /* 候选也用**短名**显示（和命令输出一致）；真正补进输入框的仍是完整路径 */
+        /* 候选用短名显示，补进输入框的仍是完整路径 */
         var shortNames = matches.map(function(c){
           return (isFirst ? c : c.slice(base.length));
         });
@@ -1251,10 +1193,8 @@
     }
   }
 
-  /* ── 目录索引（Tab 逐级补全 + cat <目录>/ 用）──────────────────────
-     目录结构是从 assets/ascii.js 的素材路径反推出来的：
-       gallery/game/balatro.txt → gallery/ 下有 game/，gallery/game/ 下有 balatro.txt
-     根目录另外放 README.md 和 notes.md。 */
+  /* ── 目录索引（Tab 逐级补全 + cat <目录>/）─────────────────────────
+  从 assets/ascii.js 的素材路径反推目录树，根目录另放 README.md 和 notes.md */
   var dirIndexCache = null;
   function dirIndex(){
     if(dirIndexCache){ return dirIndexCache; }
@@ -1287,18 +1227,18 @@
     dirIndexCache = map;
     return map;
   }
-  /* 目录路径归一化：去掉 ./ 开头、前后多余的 / */
+  /* 目录路径归一化：去掉 ./ 和多余的 / */
   function normDir(d){
     return String(d || '').trim().replace(/^\.\//, '').replace(/^\/+/, '').replace(/\/+$/, '');
   }
-  /* 某个目录下的**直接子项**（子目录 + 文件）；目录不存在返回 null */
+  /* 某个目录下的直接子项；不存在返回 null */
   function dirChildren(dir){
     dir = normDir(dir);
     var node = dirIndex()[dir];
     if(!node){ return null; }
     return { dirs: node.dirs.slice(), files: node.files.slice() };
   }
-  /* cat <目录>/ ：只列这一层，不往下展开 */
+  /* cat <目录>/ ：只列这一层 */
   function dirListing(dir){
     var d = normDir(dir);
     var ch = dirChildren(d);
@@ -1312,7 +1252,7 @@
     ch.files.forEach(function(f){ items.push(f); });
     return packLines(items);
   }
-  /* 一行式排版：像 ls 那样，四个空格分隔，放不下就换行 */
+  /* 一行式排版：四个空格分隔，放不下就换行 */
   function packLines(items, W){
     W = W || 60;
     var out = [], line = '';
@@ -1368,9 +1308,7 @@
 
   inputEl.addEventListener('input', function(){ syncCursor(); });
 
-  /* 方向键 / 鼠标点选会移动插入点，但不会触发 input —— 必须单独重算光标。
-     注意：**按住方向键不放时，浏览器只在最后弹一次 keyup**，中间是一串 keydown，
-     所以光标必须靠下面这条 keydown + selectionchange 才能实时跟着走。 */
+  /* 方向键 / 鼠标点选会移动插入点但不触发 input，得单独重算光标 */
   inputEl.addEventListener('keyup', function(e){
     if(composing || e.isComposing){ return; }
     syncCursor();
@@ -1378,7 +1316,7 @@
   inputEl.addEventListener('click', function(){ syncCursor(); });
   inputEl.addEventListener('select', function(){ syncCursor(); });
 
-  /* 插入点被任何方式挪动（← → 按住不放、鼠标拖选、程序化设置）都同步光标 */
+  /* 插入点被任何方式挪动都同步光标 */
   document.addEventListener('selectionchange', function(){
     if(document.activeElement === inputEl){ syncCursor(); }
   });
@@ -1386,37 +1324,26 @@
   inputEl.addEventListener('compositionstart', function(){ composing = true; });
   inputEl.addEventListener('compositionend', function(){ composing = false; syncCursor(); });
 
-  /* Tab 的**兜底拦截**（document 捕获阶段）：
-     input 自己的 keydown 里已经处理了 Tab，但万一那里的 handler 因为
-     任何原因没跑到，浏览器的默认行为会把焦点移到下面的快捷按钮上
-     （按 Tab 焦点会跳到 about 按钮）。
-     这里在捕获阶段先拦一道：只要 Tab 落在终端输入框上，就 preventDefault，
-     焦点绝不离开输入框。 */
+  /* Tab 兜底拦截（捕获阶段）：input 的 keydown 已经处理过 Tab，
+  这里再拦一道，保证焦点不离开输入框 */
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Tab'){ return; }
     if(e.isComposing){ return; }               /* 输入法组字中不插手 */
-    /* Tab 在这个站里**永远**是「补全」，不是焦点遍历。
-        鼠标点过按钮后焦点会留在按钮上，
-       这时按 Tab 会跳到**下一个按钮**（暗色界面里几乎看不出焦点在哪），
-       紧接着回车就把那条命令执行了 —— 这就是「误选」。
-       所以：
-         · 焦点在输入框 → 拦下（补全）
-         · 焦点在按钮上 → 拦下 + **把焦点拉回输入框**（绝不跳到下一个按钮）
-         · 焦点在链接上 → 放行（页面里唯一的其它可聚焦元素，键盘用户要能走到） */
+    /* Tab 永远是补全，不是焦点遍历：
+       焦点在输入框 → 拦下；焦点在按钮上 → 拦下并拉回输入框；
+    焦点在链接上 → 放行 */
     var ae = document.activeElement;
     if(ae === inputEl){ e.preventDefault(); return; }
     if(ae && ae.tagName === 'BUTTON'){ e.preventDefault(); focusInput(); return; }
   }, true);
 
-  /* 焦点回输入框：点完任何按钮都调一下，焦点就不会「掉」在按钮上 */
+  /* 点完按钮把焦点还给输入框 */
   function focusInput(){
     try{ inputEl.focus(); }catch(e){}
   }
 
-  /* 键盘快捷键（替代 Tab 够不到的那些按钮）：
-       Ctrl+Shift+1  英文        Ctrl+Shift+2  中文
-       Ctrl+Shift+3  收起/展开   Ctrl+Shift+4  换强调色
-     注意：Ctrl+1/2/3/4 会被 Chrome 当成「切换标签页」抢走，不能用。 */
+  /* 快捷键：Ctrl+Shift+1/2/3/4 = 英文/中文/收起/换色。
+  Ctrl+1~4 会被 Chrome 当成「切换标签页」抢走 */
   document.addEventListener('keydown', function(e){
     if(!(e.ctrlKey && e.shiftKey) || e.altKey || e.metaKey){ return; }
     /* 美式键盘上 Ctrl+Shift+1 按出来是 '!'，2 是 '@'，3 是 '#'，4 是 '$' */
@@ -1430,9 +1357,8 @@
   inputEl.addEventListener('keydown', function(e){
     if(composing || e.isComposing){ return; }
 
-    /* 方向键按住不放：keydown 会连着来，但 keyup 只在最后弹一次。
-       所以每次 keydown 都排一个 setTimeout(0) —— 等浏览器把插入点挪完再量光标位置。
-       （← 和 → 一视同仁） */
+    /* 方向键按住不放时 keyup 只在最后弹一次，
+    所以每次 keydown 都排一个 setTimeout(0) 重算光标 */
     if(e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End'){
       window.setTimeout(function(){ syncCursor(); }, 0);
     }
@@ -1481,7 +1407,7 @@
     setTimeout(function(){ inputEl.focus(); }, 0);
   });
 
-  /* 按任意键跳过开机动画（只在开机动画期间有效） */
+  /* 开机动画期间按任意键跳过 */
   function skipIntro(){
     if(!booting || bootSkip){ return; }
     bootSkip = true;
@@ -1491,12 +1417,9 @@
   document.addEventListener('mousedown', skipIntro, true);
 
   /* ── 开机 ────────────────────────────────────────────────────────── */
-  /* 开机动画分两段：
-     ① 「图像部分」= 开机日志 + ASCII 头像
-     ② 「打招呼 + 自我介绍」= boot 区块
-     规则：**动画只在进入界面时播一次**；
-     之后切换语言**一律不重播**（内容照旧显示，只是瞬显），视图位置保持不变。
-     opt.animate 可以强制指定（true = 播动画，false = 直接显示）。 */
+  /* 开机动画两段：图像部分（日志 + 头像）和打招呼。
+     只在进入界面时播一次，切语言不重播。
+  opt.animate 可强制指定（true 播动画 / false 直接显示） */
   function boot(opt){
     opt = opt || {};
     var animate = (opt.animate !== undefined) ? opt.animate : !introPlayed;
@@ -1517,9 +1440,7 @@
       return printLines(L('bootlog'), 10);
     }).then(function(){
       fast = fastFor(part1);
-      /* 开机头像**不上色**：所有 ascii 画面一律用终端正文色。
-         想恢复强调色，把下面 accent: true 的注释取消即可
-         （.ln.art.art-accent 仍在 style.css）。 */
+      /* 开机头像不上色。恢复强调色：取消下面 accent: true 的注释 */
       var av = artBlock(S.ascii.avatar, '    ', { /* accent: true */ });
       return printLines(av, 7);
     }).then(function(){
@@ -1533,8 +1454,8 @@
   }
 
   /* ── 输出日志 ────────────────────────────────────────────────────── */
-  /* 16 条文案，中英一一对应，同一序号讲同一件事。
-     级别：info / ok / warning / debug。每 7 秒滚一条，面板最多留 12 行。 */
+  /* 16 条日志，中英一一对应。级别 info/ok/warning/debug，
+  每 7 秒滚一条，面板留 12 行 */
   var LOG_POOL = {
     en: [
       ['info','cv.txt loaded'],
@@ -1626,7 +1547,7 @@
       d.className = 'key';
       var pre = document.createElement('pre');
       pre.textContent = k[0] + '\n' + k[1] + '\n' + k[2];
-      /* 说明如果是好几个词，就一个词一行竖着排 */
+      /* 说明是多个词时，一行一个竖着排 */
       var sp = document.createElement('div');
       sp.className = 'key__desc';
       String(k[3]).split(/\s+/).forEach(function(word){
@@ -1668,8 +1589,7 @@
   /* ── 语言切换 ────────────────────────────────────────────────────── */
   function applyChrome(){
     document.documentElement.lang = (S.lang === 'zh' ? 'zh-CN' : 'en');
-    /* 浏览器标题就是 meta.title 本身（中英文都是 '~/jiarong % whoami'），
-       不再拼 tagline。 */
+    /* 浏览器标题就是 meta.title（中英同值），不拼 tagline */
     document.title = L('meta.title');
     var dm = document.querySelector('meta[name="description"]');
     if(dm){ dm.setAttribute('content', L('meta.description')); }
@@ -1692,14 +1612,12 @@
   }
 
   function rerenderAll(){
-    /* 切换语言时**保持视图位置**：先记下离底部多远，渲染完再放回原处。
-       （离底部的距离比绝对像素稳 —— 两个语言的开场段落行数不一样。） */
+    /* 切语言保持视图位置：记下离底部多远，渲染完放回去 */
     var gap = Math.max(0, screenEl.scrollHeight - screenEl.clientHeight - screenEl.scrollTop);
 
     contentEl.innerHTML = '';
     suppressLog = true;
-    /* 切换语言**永远不重播动画**：图像部分和打招呼都直接显示，
-       内容照旧，视图位置保持。 */
+    /* 切语言永远不重播动画 */
     var c = boot({ animate: false });
     c = c.then(function(){ fast = true; });    /* 历史命令瞬显重放 */
     cmdLog.forEach(function(cmd){
@@ -1707,7 +1625,7 @@
     });
     c.then(function(){
       fast = false; suppressLog = false;
-      /* 无论这次播没播动画，结束后都把视图放回原来的位置（离底部 gap 像素） */
+      /* 渲染完把视图放回原来的位置 */
       var restore = function(){
         var max = Math.max(0, screenEl.scrollHeight - screenEl.clientHeight);
         screenEl.scrollTop = Math.max(0, max - gap);
@@ -1719,20 +1637,18 @@
 
   function setLang(lang){
     if(lang === S.lang){ return; }
-    /* 正在打印时不许切 —— 否则半行英文半行中文会串在一起 */
+    /* 打印中不许切语言 */
     if(isPrinting()){ syncLangBarState(); return; }
     S.lang = lang;
-    /* 不再记住语言，也不再改地址栏 —— 「进入界面默认英文」，
-       刷新回来又是英文。
-       以前这两行是：try{ localStorage.setItem('jiarong-lang', lang); }catch(e){}  和  syncLangUrl(lang)；
-       要恢复「记住上次语言」就取消注释。 */
+    /* 不记住语言，也不改地址栏：进入界面默认英文。
+    恢复「记住语言」：取消下面三行注释 */
     applyChrome();
     renderLog();
     rerenderAll();
     logEvent('ok', (lang === 'zh') ? '语言切换到中文' : 'locale switched to en');
   }
 
-  /* 语言切换：标题栏按钮直接绑定 */
+  /* 语言切换按钮 */
   function bindLangBar(){
     var btns = document.querySelectorAll('#langbar button');
     for(var i = 0; i < btns.length; i++){
@@ -1750,8 +1666,7 @@
       return m ? m[1] : null;
     }catch(e){ return null; }
   }
-  /* 读完就把地址栏里的 lang 参数去掉 —— 这样刷新回来又是**默认英文**。
-     想让某个链接固定带语言？带 `?lang=zh` 打开一次即可，之后刷新会回到英文。 */
+  /* 读完就去掉地址栏的 lang 参数，刷新回来默认英文 */
   function cleanLangUrl(){
     try{
       if(location.protocol !== 'http:' && location.protocol !== 'https:'){ return; }
@@ -1761,8 +1676,7 @@
       window.history.replaceState(null, '', u.toString());
     }catch(e){}
   }
-  /* 以前切语言会把语言写进地址栏，现在不写了（进入界面一律默认英文）。
-     要恢复「地址栏跟着语言变」，把下面这行的调用加回 setLang() 即可。 */
+  /* 以前切语言会写地址栏。恢复：把下面这行调用加回 setLang() */
   function syncLangUrl(lang){
     try{
       if(location.protocol !== 'http:' && location.protocol !== 'https:'){ return; }
@@ -1778,7 +1692,7 @@
 
   function applyAccent(){
     var cls = document.documentElement.classList;
-    /* 清掉所有历史 accent-* 类（含旧版遗留的 amber / cyan） */
+    /* 清掉历史 accent-* 类 */
     for(var i = cls.length - 1; i >= 0; i--){
       if(cls[i].indexOf('accent-') === 0){ cls.remove(cls[i]); }
     }
@@ -1812,7 +1726,7 @@
     }
   }
 
-  /* ── 手机端快捷命令条 ────────────────────────────────────────────── */
+  /* ── 手机端快捷命令条（已下线，取消 CSS 注释可恢复） ─────────────── */
   var QUICK_CMDS = ['about','hobbies','contact','whoami','now','tree','ls','help','clear'];
   function renderCmdbar(){
     if(!cmdbarEl) return;
@@ -1841,14 +1755,12 @@
   }
 
 
-  /* ── 移动端：命令抽屉 / 补全候选 / 历史 ─────────────────────────────
-     手机上没有物理 Tab 键，↑↓ 也按不出来，所以桌面的补全和历史在手机上等于没有。
-     这里补三样（都只在窄屏 ≤639px 出现，桌面端完全不受影响）：
-       B. 底部抽屉 —— 上半是命令清单，下半是当前目录的可点文件树
-                      （点目录 = cd，点文件 = cat）
-       C. 补全候选条 —— 输入时实时给候选，点一下填进去（等于手机上的 Tab）
-       D. 历史命令 —— 最近 20 条，点一下填回输入框
-     文案在 content.js 的 mobile 块里，跟其它文案一个入口。 */
+  /* ── 移动端：命令抽屉 / 补全候选 / 历史 ────────────────────────────
+     只在窄屏（≤639px）出现，桌面端不受影响：
+     B. 抽屉 —— 上半命令清单，下半当前目录的可点文件树（点目录=cd，点文件=cat）
+     C. 候选条 —— 输入时给候选，点一下填进去
+     D. 历史 —— 最近 20 条，点一下填回输入框
+  文案在 content.js 的 mobile 块里 */
   var sheetEl     = document.getElementById('sheet');
   var sheetScrim  = document.getElementById('sheet-scrim');
   var sheetBody   = document.getElementById('sheet-body');
@@ -1872,7 +1784,7 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  /* 跑一条命令：跟命令条按钮的点击处理一模一样 */
+  /* 跑一条命令：跟命令条按钮的点击处理一致 */
   function runCommand(cmd){
     if(!cmd){ return; }
     pushHistory(cmd);
@@ -1892,7 +1804,7 @@
     COMMAND_NAMES.forEach(function(n){
       var d = cmdDesc(n);
       if(!d){
-        /* help / ls / cd / cat 这些没有 desc，补一句简短说明 */
+        /* help / ls / cd / cat 没有 desc，补一句说明 */
         var hint = (S.mobile && S.mobile.cmdHint && S.mobile.cmdHint[n.toLowerCase()]);
         if(hint){ d = hint[S.lang] || hint.en || ''; }
       }
@@ -1950,7 +1862,7 @@
     sheetBody.innerHTML = (sheetMode === 'hist') ? sheetHtmlHistory() : sheetHtmlMain();
     sheetEl.hidden = false;
     if(sheetScrim){ sheetScrim.hidden = false; }
-    /* 收起软键盘：不然键盘会把抽屉顶到屏幕外面去 */
+    /* 收起软键盘，免得把抽屉顶出屏幕 */
     try{ inputEl.blur(); }catch(e){}
   }
   function closeSheet(focus){
@@ -1963,10 +1875,8 @@
     if(sheetEl && !sheetEl.hidden){ openSheet(sheetMode); }
   }
 
-  /* ── C. 补全候选条 ────────────────────────────────────────────────
-     匹配规则跟桌面端的 complete() 完全一致（命令名不区分大小写、
-     文件和目录区分大小写、只补当前这一层）。
-     这里单独写一份是为了不去动 complete() 的行为 —— 两边要改一起改。 */
+  /* ── C. 补全候选条 ──────────────────────────────────────────────
+  匹配规则同 complete()，单独写一份是为了不动桌面端 Tab 的行为，两边要改一起改 */
   function suggestMatches(){
     var v = inputEl.value;
     if(!v){ return null; }
@@ -2034,7 +1944,7 @@
     suggestEl.hidden = false;
   }
 
-  /* ── D + B 的事件绑定 ─────────────────────────────────────────── */
+  /* ── 事件绑定 ──────────────────────────────────────────────────── */
   function refreshMobileLabels(){
     if(lblPanel){ lblPanel.textContent = M('panel'); }
     if(lblHist){ lblHist.textContent = M('histBtn'); }
@@ -2064,7 +1974,7 @@
         var cmd  = b.getAttribute('data-cmd');
         if(cd !== null && cd !== undefined){
           runCommand('cd ' + cd);
-          /* cd 之后刷新文件树（等命令跑完再刷） */
+          /* cd 之后刷新文件树 */
           setTimeout(function(){ refreshSheet(); }, 400);
           return;
         }
@@ -2082,7 +1992,7 @@
         }
         if(cmd !== null && cmd !== undefined){
           if(ARG_KIND[cmd.toLowerCase()]){
-            /* 要带参数的命令：只填命令词，让用户接着选文件 */
+            /* 要带参数的命令：只填命令词 */
             inputEl.value = cmd + ' ';
             syncCursor();
             closeSheet(false);
@@ -2102,9 +2012,9 @@
         fillSuggestion(decodeURIComponent(b.getAttribute('data-fill')));
       });
     }
-    /* 打字时实时更新候选 */
+    /* 打字时更新候选 */
     inputEl.addEventListener('input', function(){ renderSuggest(); });
-    /* 回到宽屏就把抽屉和候选条收掉 */
+    /* 回到宽屏就收起抽屉和候选条 */
     window.addEventListener('resize', function(){
       if(!isMobile()){
         closeSheet(false);
@@ -2118,10 +2028,8 @@
   }
 
   /* ── 启动 ────────────────────────────────────────────────────────── */
-  /* 语言：**默认英文**。
-     地址栏上的 ?lang=zh 也能开中文，但**只在这次访问生效** —— 读完就从地址栏去掉，
-     所以下次刷新又是默认英文。
-     以前这里会用 localStorage 记住上次选的语言，那三行已注释掉，要恢复就取消注释。 */
+  /* 语言默认英文。?lang=zh 只在这次访问生效，读完从地址栏去掉。
+  恢复「记住语言」：取消下面三行注释 */
   /* try{
     var saved = localStorage.getItem('jiarong-lang');
     if(saved === 'zh' || saved === 'en'){ S.lang = saved; }

@@ -1,8 +1,8 @@
 /* ==========================================================================
    style.css — C6 终端视觉
    --------------------------------------------------------------------------
-   配色沿用 C6 原型：近黑底 / 荧光绿 / 琥珀 / 青。
-   字体：JetBrains Mono（唯一外部资源，除此之外零依赖）。
+   配色沿用 C6：近黑底 / 荧光绿 / 琥珀 / 青。
+   字体：JetBrains Mono（唯一外部资源）。
    ========================================================================== */
 
 /* ── 本地字体（latin 子集 31KB，离线可用） ────────────────────────── */
@@ -120,7 +120,7 @@ body::before{
 .langbar button:hover{color:var(--text)}
 .langbar button[aria-pressed="true"]{background:var(--accent);color:#07120A;font-weight:700}
 .langbar button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
-/* 正在打印时锁定语言切换（避免半行英文半行中文串在一起） */
+/* 打印中锁定语言切换 */
 .langbar button:disabled{
   opacity:.35;
   cursor:not-allowed;
@@ -216,16 +216,15 @@ body::before{
   user-select:none;
   -webkit-user-select:none;
 }
-/* ascii 画面一律不上色：
-   连开机头像也回到终端正文色，.art-accent 这条规则目前**没人用**，
-   保留是为了想恢复头像颜色时只要改 app.js 一处。 */
+/* ascii 画面一律不上色（开机头像也是）。
+   想恢复头像颜色：改 app.js 一处即可 */
 .ln.art{white-space:pre;overflow:hidden}
 .ln.art.art-accent{color:var(--accent)}
 .ln.artwrap{white-space:pre;overflow-x:auto;overflow-y:hidden}
-/* ASCII 素材块：整块共用一个横向滚动容器（不是一行一行各滚各的） */
+/* ASCII 素材块：整块共用一个横向滚动容器 */
 .artbox{overflow-x:auto;overflow-y:hidden;max-width:100%}
 .artbox .ln.art{overflow:visible;width:max-content;min-width:100%}
-/* 条目行：描述列固定在第 23 列，浏览器自动折行也回到这一列。
+/* 条目行：描述列固定在第 23 列，自动折行也回到这一列。
    27ch = 行号列 4ch + 描述列 23ch；18px = 行号列右间距。 */
 .ln.entry{padding-left:calc(27ch + 18px);text-indent:calc(-27ch - 18px)}
 .c-green{color:var(--green)}
@@ -241,8 +240,8 @@ a.c-link{color:var(--cyan);text-decoration:underline dotted;text-underline-offse
 a.c-link:hover{color:#8FD8FF}
 
 
-/* ── 移动端：命令抽屉 / 补全候选 / 历史 ─────────────────────────────
-   宽屏一律不显示，只有窄屏（≤639px）才启用。 */
+/* ── 移动端：命令抽屉 / 补全候选 / 历史 ────────────────────────────
+   宽屏一律不显示，只有窄屏（≤639px）才启用 */
 .mtools,.suggest,.msheet,.msheet__scrim{display:none}
 /* ── 底部输入区 ────────────────────────────────────────────────────── */
 .footer{
@@ -425,9 +424,9 @@ a.c-link:hover{color:#8FD8FF}
   .log{font-size:11.5px}
   .keys__grid{gap:14px 18px}
   .keys__note{font-size:11px;margin-top:13px;padding-top:10px}
-  /* 手机端快捷命令条 —— **已下线**（第 95 轮）
-     底部多了「面板」和「历史」两个按钮，命令清单在面板里，这排按钮就重复了。
-     按「下线不删」的约定保留原文，取消注释即可恢复。 */
+  /* 手机端快捷命令条 —— **已下线**
+   底部已有「面板」和「历史」，命令清单在面板里，这排按钮重复了。
+   取消注释即可恢复 */
   /* .cmdbar{
     display:flex;
     flex-wrap:wrap;
@@ -790,7 +789,7 @@ body.paper{
   .sheet .row{grid-template-columns:1fr;gap:2px}
   .sheet .row__k{padding-top:6px}
 }
-/* 窄屏：顶栏压扁成一行，别让「← terminal · Jiarong Liu」折行 */
+/* 窄屏：顶栏压扁成一行，别让返回链接折行 */
 @media (max-width:520px){
   .paper__bar{padding:8px 10px;gap:8px;font-size:11px}
   .paper__bar button{padding:5px 9px;font-size:11px;border-radius:4px}
