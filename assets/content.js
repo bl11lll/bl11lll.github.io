@@ -139,13 +139,11 @@ window.SITE = {
         lead:  { en: 'What this site is, where to open it, and how it was built.',
                  zh: '这个网站是什么、去哪儿打开、以及它是怎么搭起来的。' }
       },
-      /* play 页已按批注删除（站内终端的命令照常）
       play: {
         title: { en: 'How to Play', zh: '使用指南' },
         lead:  { en: 'The site is a real terminal. These commands actually work.',
                  zh: '网站是一个真的终端。下面这些命令都能敲。' }
       },
-      */
       show: {
         title: { en: 'Interface Showcase', zh: '界面展示' },
         lead:  { en: 'What it looks like when you arrive — and the panels under the window.',
@@ -321,7 +319,7 @@ window.SITE = {
       '',
       '  {{a|PRINTABLE DOSSIER}}',
       '    this whole site can be printed as an A4 PDF - {{u|dossier.html|dossier.html}}',
-      '    it opens with the project itself, then the interface as it really looks, and the ASCII drawings',
+      '    it opens with the project itself, then a guide to the commands, the interface as it really looks, and the ASCII drawings',
       '    open it, press {{c|Ctrl+P}}, choose "Save as PDF"',
       '',
       '  {{a|TAB COMPLETION IN 30 SECONDS}}',
@@ -393,7 +391,7 @@ window.SITE = {
       '',
       '  {{a|可打印版}}',
       '    整个网站可以打印成 A4 的 PDF —— {{u|dossier.html|dossier.html}}',
-      '    里面有项目介绍、界面实景，还有那些 ASCII 画',
+      '    里面有项目介绍、命令指南、界面实景，还有那些 ASCII 画',
       '    打开它，按 {{c|Ctrl+P}}，选「另存为 PDF」',
       '',
       '  {{a|TAB 补全怎么用}}',

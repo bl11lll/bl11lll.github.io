@@ -323,11 +323,49 @@
     return html;
   }
 
-    /* ── 页：怎么玩（按批注删除，第 102 轮） ────────────────────────────────
-     整页去掉：界面展示那节已经有终端界面和快捷键的完整截图，
-     这页的黑白终端截图也一并去掉了。
-     想放回来：取消下面函数体的注释，并在 CHAPTERS 里加回
-     { kind:'body', key:'play', num:'§2', build:buildPlay } */
+    /* ── 页：怎么玩 ─────────────────────────────────────────────────────────
+     这一页只留命令清单和快捷键图；里面的终端截图按批注去掉了
+     （界面展示那节有整屏截图，不需要重复）。 */
+  function buildPlay(){
+    var cmds = [
+      { c:'help',              d:'view all commands' },
+      { c:'about',             d:'about me' },
+      { c:'hobbies',           d:'daily hobbies' },
+      { c:'whoami',            d:'one-line self intro' },
+      { c:'now',               d:'what I am up to' },
+      { c:'ls',                d:'list the current folder' },
+      { c:'tree',              d:'the whole directory tree' },
+      { c:'cat notes.md',      d:'my recent log' },
+      { c:'cat README.md',     d:'the manual' },
+      { c:'pwd jiarong',       d:'where I am' },
+      { c:'clear',             d:'clear the screen' }
+    ];
+    var keys = S.keys || {};
+    var kl = keys[LANG] || keys.en || [];
+
+    var html = '<section class="page">';
+    html += '<div class="pbody">';
+    html += '<ul class="play__cmds">';
+    html += '<li><span class="c">~/site %</span></li>';
+    cmds.forEach(function(c){
+      html += '<li>  <span class="c">' + esc(c.c) + '</span>' +
+        new Array(Math.max(2, 22 - c.c.length)).join(' ') + '<span class="d">' + esc(c.d) + '</span></li>';
+    });
+    html += '</ul>';
+    html += '<ul class="play__keys">';
+    kl.forEach(function(k){
+      // keys 里每项是 [顶, 中, 底, 说明]
+      html += '<li class="play__key">' +
+        '<pre class="play__keybox">' + esc(k[0]) + '\n' + esc(k[1]) + '\n' + esc(k[2]) + '</pre>' +
+        '<span class="play__keydesc">' + esc(k[3]) + '</span>' +
+        '</li>';
+    });
+    html += '</ul>';
+    html += '</div>';
+    html += '</section>';
+    return html;
+  }
+
   /* function buildPlay(){
     var cmds = [
       { c:'help',              d:'view all commands' },
@@ -459,7 +497,8 @@
   /* 章节表：kind 决定它进正文还是附录；num 是目录里显示的编号 */
   var CHAPTERS = [
     { kind:'body', key:'intro',   num:'§1',  build:buildIntro },
-    { kind:'body', key:'show',    num:'§2',  build:buildShowcase },
+    { kind:'body', key:'play',    num:'§2',  build:buildPlay },
+    { kind:'body', key:'show',    num:'§3',  build:buildShowcase },
     { kind:'app',  key:'gal',     num:'A.1', build:buildGal },
     { kind:'app',  key:'idx',     num:'A.2', build:buildIdx },
     { kind:'app',  key:'contact', num:'A.3', build:buildContact }
