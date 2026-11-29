@@ -241,6 +241,7 @@ window.SITE = {
       '    {{c|help}}                 view all commands',
       '    {{c|about}}                about me',
       '    {{c|hobbies}}              daily hobbies',
+      '    {{c|exp}}                  things I have done',
       '    {{c|contact}}              how to reach me',
       '    {{c|whoami}}               one-line self intro',
       '    {{c|now}}                  what I am up to',
@@ -312,6 +313,7 @@ window.SITE = {
       '    {{c|help}}                 查看所有命令',
       '    {{c|about}}                关于我',
       '    {{c|hobbies}}              日常爱好',
+      '    {{c|exp}}                  我做过的事',
       '    {{c|contact}}              怎么找到我',
       '    {{c|whoami}}               一句话自我介绍',
       '    {{c|now}}                  最近在干嘛',
@@ -416,37 +418,37 @@ window.SITE = {
 //       generated: 'cvDoc'
 //     },
 
-//     work: {
-//       desc: { en: 'things I have done', zh: '我做过的事' },
-//       en: [
-//         '  {{g|----- THINGS I DID -----}}',
-//         '',
-//         '  {{a|[01]}} {{g|Data Analysis Intern}} — {{c|Jiangsu Fengzhong Intelligent Equipment}}',
-//         '       {{d|2025.07 - 2025.08}}',
-//         '',
-//         '  {{a|[02]}} {{g|Mathematics Instructor}} — {{c|Longre (Changzhou) Foreign Language Training Center}}',
-//         '       {{d|2024.07 - 2024.09}}',
-//         '',
-//         '  {{a|[03]}} {{g|Band Member (Keyboard & Guitar)}} — {{c|GTIIT}}',
-//         '       {{d|2024.05 - 2026.07}}',
-//         '',
-//         '  {{d|Details on any of these:}} {{c|contact}}'
-//       ],
-//       zh: [
-//         '  {{g|----- 我做过……-----}}',
-//         '',
-//         '  {{a|[01]}} {{g|数据分析实习生}} —— {{c|江苏峰众智能设备}}',
-//         '       {{d|2025.07 - 2025.08}}',
-//         '',
-//         '  {{a|[02]}} {{g|数学培训讲师}} —— {{c|朗阁（常州）外语培训中心}}',
-//         '       {{d|2024.07 - 2024.09}}',
-//         '',
-//         '  {{a|[03]}} {{g|乐队成员（键盘 & 吉他）}} —— {{c|GTIIT}}',
-//         '       {{d|2024.05 - 2026.07}}',
-//         '',
-//         '  {{d|了解更多：}}{{c|contact}}'
-//       ]
-//     },
+    exp: {
+      desc: { en: 'things I have done', zh: '我做过的事' },
+      en: [
+        '  {{g|----- THINGS I DID -----}}',
+        '',
+        '  {{a|[01]}} {{g|Data Analysis Intern}} — {{c|Jiangsu Fengzhong Intelligent Equipment}}',
+        '       {{d|2025.07 - 2025.08}}',
+        '',
+        '  {{a|[02]}} {{g|Mathematics Instructor}} — {{c|Longre (Changzhou) Foreign Language Training Center}}',
+        '       {{d|2024.07 - 2024.09}}',
+        '',
+        '  {{a|[03]}} {{g|Band Member (Keyboard & Guitar)}} — {{c|GTIIT}}',
+        '       {{d|2024.05 - 2026.07}}',
+        '',
+        '  {{d|Details on any of these:}} {{c|contact}}'
+      ],
+      zh: [
+        '  {{g|----- 我做过……-----}}',
+        '',
+        '  {{a|[01]}} {{g|数据分析实习生}} —— {{c|江苏峰众智能设备}}',
+        '       {{d|2025.07 - 2025.08}}',
+        '',
+        '  {{a|[02]}} {{g|数学培训讲师}} —— {{c|朗阁（常州）外语培训中心}}',
+        '       {{d|2024.07 - 2024.09}}',
+        '',
+        '  {{a|[03]}} {{g|乐队成员（键盘 & 吉他）}} —— {{c|GTIIT}}',
+        '       {{d|2024.05 - 2026.07}}',
+        '',
+        '  {{d|了解更多：}}{{c|contact}}'
+      ]
+    },
 
     hobbies: {
       desc: { en: 'daily hobbies', zh: '日常爱好' },
@@ -550,6 +552,7 @@ window.SITE = {
         '  {{c|.}}',
 //        '  ├── {{c|stage/}}',
         '  ├── {{c|README.md}}',
+        '  ├── {{c|exp.md}}',
 //        '  ├── {{c|made/}}',
         '{{lib|tree}}',
         '  └── {{c|notes.md}}'
@@ -560,6 +563,7 @@ window.SITE = {
         '  {{c|.}}',
 //        '  ├── {{c|stage/}}',
         '  ├── {{c|README.md}}',
+        '  ├── {{c|exp.md}}',
 //        '  ├── {{c|made/}}',
         '{{lib|tree}}',
         '  └── {{c|notes.md}}'
@@ -647,8 +651,9 @@ window.SITE = {
   /* ── 文件系统（ls / cat） ─────────────────────────────────────────── */
   files: {
     en: [
-      '  total 4',
+      '  total 5',
       '  -rw-r--r--   README.md         4.6K',
+      '  -rw-r--r--   exp.md            1.1K',
 //       '  drwxr-xr-x   stage/',
 //       '  drwxr-xr-x   made/',
       '  drwxr-xr-x   photos/',
@@ -659,8 +664,9 @@ window.SITE = {
       ''
     ],
     zh: [
-      '  total 4',
+      '  total 5',
       '  -rw-r--r--   README.md         4.6K',
+      '  -rw-r--r--   exp.md            1.1K',
 //       '  drwxr-xr-x   stage/',
 //       '  drwxr-xr-x   made/',
       '  drwxr-xr-x   photos/',
@@ -680,10 +686,12 @@ window.SITE = {
     /* 'resume.md':     'cv',   简历相关暂时不展示 */
     /* '简历.md':   'cv',   简历相关暂时不展示 */
     /* 'cv':        'cv',   简历相关暂时不展示 */
-    /* work 命令已下线，取消下面三行注释即可恢复 */
-    /* 'stage.md':  'work', */
-    /* 'stage':     'work', */
-    /* '台上':       'work', */
+    /* exp 命令的入口 */
+    'exp.md':    'exp',
+    'exp':       'exp',
+    /* 'stage.md':  'exp', */
+    /* 'stage':     'exp', */
+    /* '台上':       'exp', */
     /* 'made' 入口暂时不展示，取消这两行注释即可恢复 */
     /* 'made/':     'hobbies', */
     'photos':    'photos',

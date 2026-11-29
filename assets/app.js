@@ -606,7 +606,7 @@
   var EXTRA = ['clear','date','pwd'];
 
   function helpLines(){
-    var order = ['about','hobbies','contact','whoami','now','tree'];
+    var order = ['about','hobbies','exp','contact','whoami','now','tree'];
     var rows = [];
     rows.push(['help',    S.lang === 'zh' ? '显示这份命令清单' : 'show this command list']);
     order.forEach(function(n){ rows.push([n, cmdDesc(n)]); });
@@ -670,7 +670,7 @@
       }
     });
     var root = ensure('');
-    ['README.md','notes.md'].forEach(function(f){
+    ['README.md','notes.md','exp.md'].forEach(function(f){
       var exists = false;
       for(var i = 0; i < root.files.length; i++){
         if(root.files[i].name === f){ exists = true; break; }
@@ -813,9 +813,10 @@
       var out = L('catmissing').map(function(s){ return s.replace('%FILE%', name); });
       return out;
     }
-    /* README.md / notes.md 走 content.js 的文案块 */
+    /* README.md / notes.md / exp.md 走 content.js 的文案块 */
     if(f.name === 'README.md'){ return L('readme'); }
     if(f.name === 'notes.md'){ return L('notes'); }
+    if(f.name === 'exp.md'){ return cmdText('exp'); }
     if(f.item){ return galleryArt(f.item); }
     return L('catmissing').map(function(s){ return s.replace('%FILE%', name); });
   }
@@ -945,8 +946,7 @@
     help:    function(){ return helpLines(); },
     about:   function(){ return cmdText('about'); },
     // cv:      function(){ return renderCvDoc(); },   /* 简历相关暂时不展示 */
-    /* work 命令已下线，取消注释可恢复 */
-    // work:    function(){ return cmdText('work'); },
+    exp:     function(){ return cmdText('exp'); },
     hobbies: function(){
       var zh = (S.lang === 'zh');
       var out = cmdText('hobbies');
@@ -998,7 +998,7 @@
   var CMDLOG = {
     about:   ['ok',  'about loaded',            '已加载 about'],
     // cv:      ['ok',  'served cv.txt',           '已输出 cv.txt'],   /* 简历相关暂时不展示 */
-    // work:    ['ok',  'work history: 3 entries',  '工作经历：3 条'],
+    exp:     ['ok',  'experience: 3 entries',   '工作经历：3 条'],
     hobbies: ['ok',  'hobbies: 9 items',        '爱好：9 项'],
     contact: ['ok',  'contact card served',     '已输出联系方式'],
     whoami:  ['ok',  'identity confirmed',      '身份已确认'],
@@ -1221,7 +1221,7 @@
       if(leaf.files.indexOf(file) < 0){ leaf.files.push(file); }
     });
     var root = ensure('');
-    ['README.md','notes.md'].forEach(function(f){
+    ['README.md','notes.md','exp.md'].forEach(function(f){
       if(root.files.indexOf(f) < 0){ root.files.push(f); }
     });
     dirIndexCache = map;

@@ -287,22 +287,24 @@ interface shows the Chinese caption (`一把葫芦形状的吉他，走音比准
 `libNote()` / `libTitle()` in `app.js` decide this; the Chinese title and note
 of every piece are still in `assets/ascii.js` (`title.zh` / `note.zh`).
 
-`work` is currently **commented out** — the text is still there, only the leading `//`
-is added. Later versions need this section back, so nothing was deleted.
+`exp` (the old `work`) is **live again** — the command shows the three things
+I have done so far: a data analysis internship, a mathematics teaching job,
+and two years in a band. `cat exp.md` opens the same text as a file, and
+`exp.md` shows up in `ls` and `tree`.
 
-The `stage/` folder that used to sit next to it is commented out the same way.
+The richer `cvDoc` block (structured résumé data with ON STAGE / PROGRAMMING /
+SOFTWARE sections) is still commented out — that one is résumé material, which
+is deliberately not published on the site.
 
-### Putting `work` / `stage/` back
+### Taking `exp` back down
 
-Five places, all one-line changes — just remove the leading `//`:
+Three places, all one-line changes — just re-add the leading `//`:
 
-| # | File | What to uncomment |
+| # | File | What to comment out |
 |---|---|---|
-| 1 | `assets/content.js` | the whole `commands.work` block |
-| 2 | `assets/content.js` | `catmap`: `'stage.md'` / `'stage'` / `'台上'` |
-| 3 | `assets/content.js` | `files`: the `stage/` line (×2, EN + ZH) |
-| 4 | `assets/content.js` | `commands.tree`: the `stage/` line (×2, EN + ZH) |
-| 5 | `assets/app.js` | `COMMANDS.work` and the `CMDLOG.work` row |
+| 1 | `assets/content.js` | the whole `commands.exp` block |
+| 2 | `assets/content.js` | `catmap`: `'exp.md'` / `'exp'`, and the `files` / `tree` rows |
+| 3 | `assets/app.js` | `COMMANDS.exp`, the `CMDLOG.exp` row, and `'exp.md'` in the two root-file lists |
 
 Then bump `?v=N` in `index.html` and `cv.html` and redeploy.
 
