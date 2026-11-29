@@ -117,7 +117,8 @@
   /* 画廊里要用的几件：一张大的 + 一组小的 */
   var PICKS = [
     { id:'star_wars', label:{ en:'Star Wars', zh:'星球大战' } },
-    { id:'balatro',   label:{ en:'Balatro',   zh:'小丑牌' } },
+    /* balatro 那页按批注删掉了 */
+    /* { id:'balatro',   label:{ en:'Balatro',   zh:'小丑牌' } }, */
     { id:'guitar',    label:{ en:'Guitar',    zh:'吉他' } },
     { id:'game_boy',  label:{ en:'Game Boy',  zh:'游戏小子' } }
   ];
@@ -137,7 +138,7 @@
         '<div>' + (LANG === 'zh' ? '扫码打开可交互的线上终端' : 'Scan to open the live, playable terminal') + '</div>' +
       '</div>' +
       '<div class="pfoot__no"><span class="pfoot__tag">' +
-        (LANG === 'zh' ? '附加材料' : 'Supplementary Material') +
+        '~/jiarong' +
       '</span> · ' + pageNo + ' / ' + total + '</div>' +
       '</div>';
   }
@@ -322,8 +323,12 @@
     return html;
   }
 
-  /* ── 页：怎么玩 ─────────────────────────────────────────────────────── */
-  function buildPlay(){
+    /* ── 页：怎么玩（按批注删除，第 102 轮） ────────────────────────────────
+     整页去掉：界面展示那节已经有终端界面和快捷键的完整截图，
+     这页的黑白终端截图也一并去掉了。
+     想放回来：取消下面函数体的注释，并在 CHAPTERS 里加回
+     { kind:'body', key:'play', num:'§2', build:buildPlay } */
+  /* function buildPlay(){
     var cmds = [
       { c:'help',              d:'view all commands' },
       { c:'about',             d:'about me' },
@@ -351,7 +356,7 @@
     html += '</ul>';
     html += '<ul class="play__keys">';
     kl.forEach(function(k){
-      /* keys 里每项是 [顶, 中, 底, 说明] */
+      // keys 里每项是 [顶, 中, 底, 说明]
       html += '<li class="play__key">' +
         '<pre class="play__keybox">' + esc(k[0]) + '\n' + esc(k[1]) + '\n' + esc(k[2]) + '</pre>' +
         '<span class="play__keydesc">' + esc(k[3]) + '</span>' +
@@ -365,7 +370,7 @@
     html += '</div>';
     html += '</section>';
     return html;
-  }
+  } */
 
   /* ── 页：联系方式 ───────────────────────────────────────────────────── */
   function buildContact(){
@@ -427,8 +432,8 @@
       html += '</div></section>';
     });
 
-    /* 趣味图片：两张站内的小画 */
-    var picks = [find('guitar'), find('game_boy')];
+    /* 趣味图片页按批注删掉了（画在附录里都有）
+    /*     var picks = [find('guitar'), find('game_boy')];
     html += '<section class="page">';
     html += '<div class="pbody">';
     html += '<div class="shot__label">' + (LANG === 'zh' ? '一些画' : 'SOME DRAWINGS') + '</div>';
@@ -442,7 +447,7 @@
         ? '这两张在站内都能单独打开：cat gallery/&lt;文件名&gt;。画都在 gallery/ 下面。'
         : 'Each one opens on the site: cat gallery/&lt;file&gt;. All the drawings live under gallery/.') +
       '</p>';
-    html += '</div></section>';
+    html += '</div></section>'; */
     return html;
   }
 
@@ -454,8 +459,7 @@
   /* 章节表：kind 决定它进正文还是附录；num 是目录里显示的编号 */
   var CHAPTERS = [
     { kind:'body', key:'intro',   num:'§1',  build:buildIntro },
-    { kind:'body', key:'play',    num:'§2',  build:buildPlay },
-    { kind:'body', key:'show',    num:'§3',  build:buildShowcase },
+    { kind:'body', key:'show',    num:'§2',  build:buildShowcase },
     { kind:'app',  key:'gal',     num:'A.1', build:buildGal },
     { kind:'app',  key:'idx',     num:'A.2', build:buildIdx },
     { kind:'app',  key:'contact', num:'A.3', build:buildContact }
@@ -578,7 +582,8 @@
     html += '<div class="abs">';
     html += '<div class="abs__label">' + esc(t(D.abstractLabel)) + '</div>';
     html += '<p class="abs__text">' + esc(t(D.abstract)) + '</p>';
-    html += '<div class="abs__kw"><b>' + esc(t(D.keywordsLabel)) + '</b> ' + esc(t(D.keywords)) + '</div>';
+    /* 关键词行按批注去掉了（要的话把下面那行取消注释即可） */
+    /* html += '<div class="abs__kw"><b>' + esc(t(D.keywordsLabel)) + '</b> ' + esc(t(D.keywords)) + '</div>'; */
     html += '</div>';
 
     /* 目录 */
@@ -604,7 +609,8 @@
   function boot(){
     build();
     var title = document.getElementById('doctitle');
-    if(title){ title.textContent = 'Jiarong Liu — ' + (LANG === 'zh' ? '附加材料' : 'Supplementary Material'); }
+    if(title){ title.textContent = '~/jiarong % whoami'; }
+    document.title = '~/jiarong % whoami';
     /* 等字体加载完再排 ASCII 画，否则量到的宽度不准 */
     var go = function(){ layoutArts(); };
     if(document.fonts && document.fonts.ready){

@@ -53,21 +53,21 @@ window.SITE = {
      双层：正文写给申请委员会，附录留给会玩的人。
      章节标题 + 一句导语，目录页按这个自动生成。 */
   dossier: {
-    title:   { en: 'A Supplementary Report', zh: '一份附加材料报告' },
-    sub:     { en: 'The project itself, a guide to the terminal, and the interface as it really looks',
-               zh: '这个项目本身、终端使用指南，和界面实景' },
+    title:   { en: '~/jiarong % whoami', zh: '~/jiarong % whoami' },
+    sub:     { en: 'The project itself, and the interface as it really looks',
+               zh: '这个项目本身，和界面实景' },
     date:    { en: 'Printed from bl11lll.github.io', zh: '打印自 bl11lll.github.io' },
 
     abstractLabel: { en: 'ABSTRACT', zh: '摘要' },
     abstract: {
       en: 'This document was printed from my personal website, which is a terminal you can type into. ' +
           'The body opens with the project itself — what it is, where to open it, how it was built — ' +
-          'then a guide to the commands that actually work, and a showcase of the interface as it really looks. ' +
+          'and then shows the interface exactly as it looks when you arrive. ' +
           'The appendix collects the ASCII drawings I made, an index of every asset on the site, and how to ' +
           'reach me — the live version is one scan away.',
       zh: '这份材料从我的个人网站打印出来，那个网站是一个可以输入命令的终端。' +
-          '正文先讲这个项目本身——它是什么、去哪儿打开、怎么搭起来的——然后是一份命令指南，' +
-          '还有界面的实景展示。附录收着我画的 ASCII 画、站内全部素材的索引，还有联系方式——' +
+          '正文先讲这个项目本身——它是什么、去哪儿打开、怎么搭起来的——' +
+          '然后是界面的实景展示。附录收着我画的 ASCII 画、站内全部素材的索引，还有联系方式——' +
           '扫一下二维码就能进去。'
     },
     keywordsLabel: { en: 'Keywords', zh: '关键词' },
@@ -100,29 +100,29 @@ window.SITE = {
       },
       builtTitle: { en: 'How it was built', zh: '它是怎么搭起来的' },
       builtLead: {
-        en: 'I focused on system architecture and interaction design, while using AI tools (such as DeepSeek and Minimax) as assistance to accelerate the generation of the initial front-end layout and CSS code.',
-        zh: '我主要负责系统架构和交互设计，同时用 AI 工具（DeepSeek 和 Minimax）做辅助，加快前端初始布局和 CSS 代码的生成。'
+        en: 'The project started as an idea and turned into a small system. I designed the architecture and the way it answers the keyboard; AI tools (DeepSeek and Minimax) helped me put the first version of the layout and the CSS together faster.',
+        zh: '这个项目一开始只是个想法，后来长成了一套小系统。架构和键盘怎么响应是我设计的，布局和 CSS 的第一版则是借助 AI 工具（DeepSeek 和 Minimax）快一点搭出来的。'
       },
       builtBullets: [
         {
           t: { en: 'Architecture Design', zh: '架构设计' },
           d: {
-            en: 'This part was completed by AI, which mapped out the virtual file system to ensure the directory structure (e.g., `photos/`, `gallery/`) is logical and meets expectations. I am still learning the technical details and operations in this area.',
-            zh: '这部分由 AI 完成：它把虚拟文件系统的结构先梳理出来，保证目录层级（比如 `photos/`、`gallery/`）合理、符合预期。这一块的技术细节和具体操作，我还在学。'
+            en: 'The virtual file system was mapped out first, by AI. It arranged the directories so that `photos/` and `gallery/` sit where a visitor would expect to find them. The shape was its idea; understanding why it works is still on my list.',
+            zh: '虚拟文件系统是 AI 先铺的。它把目录排好，让 `photos/`、`gallery/` 落在访客一进来就能猜到的地方。这个结构是它的主意，而它为什么这样排，我还在慧理。'
           }
         },
         {
           t: { en: 'Core Logic', zh: '核心逻辑' },
           d: {
-            en: 'I hand-coded the custom Tab key auto-completion algorithm. This covers path traversal, automatically appending a trailing slash (`/`) to folders, and strictly enforcing case sensitivity, aiming to replicate the logic and experience of a real terminal.',
-            zh: 'Tab 键自动补全的算法是我自己手写的。它处理路径遍历、给文件夹自动补上结尾的 `/`，并且严格区分大小写——目标是复刻真实终端的逻辑和手感。'
+            en: 'The Tab key is mine. Path traversal, the trailing slash that tells a folder from a file, and the case sensitivity all come from an algorithm I wrote by hand — a real terminal gets these details right, and a fake one usually does not.',
+          zh: 'Tab 键是我自己的。路径遍历、给文件夹补上结尾的 `/`（用来区分文件和目录）、以及严格区分大小写，都是手写的算法——真终端就是在这些细节上不会错。'
           }
         },
         {
           t: { en: 'Debugging & Fixes', zh: '调试与修复' },
           d: {
-            en: 'I spent a significant amount of time handling various edge cases in the AI-generated code — including optimizing mobile responsiveness, improving the DOM update mechanism for a smoother typing experience, and fixing layout bugs.',
-            zh: 'AI 生成的代码里有不少边角情况，我花了很大时间处理：移动端响应式优化、DOM 更新机制的打磨（让打字更顺），以及一些布局上的 bug。'
+            en: 'Most of the late nights went into the edges: making the layout hold up on a phone, smoothing out how the DOM updates while you type, and chasing down the odd bug that only shows up once everything else works.',
+          zh: '大半个夜里都花在这些边角上：让版面在手机上站得住、把打字时的 DOM 更新磨顺，还有那些只有在别处都跑通之后才冒出来的 bug。'
           }
         }
       ],
@@ -139,11 +139,13 @@ window.SITE = {
         lead:  { en: 'What this site is, where to open it, and how it was built.',
                  zh: '这个网站是什么、去哪儿打开、以及它是怎么搭起来的。' }
       },
+      /* play 页已按批注删除（站内终端的命令照常）
       play: {
         title: { en: 'How to Play', zh: '使用指南' },
         lead:  { en: 'The site is a real terminal. These commands actually work.',
                  zh: '网站是一个真的终端。下面这些命令都能敲。' }
       },
+      */
       show: {
         title: { en: 'Interface Showcase', zh: '界面展示' },
         lead:  { en: 'What it looks like when you arrive — and the panels under the window.',
@@ -319,7 +321,7 @@ window.SITE = {
       '',
       '  {{a|PRINTABLE DOSSIER}}',
       '    this whole site can be printed as an A4 PDF - {{u|dossier.html|dossier.html}}',
-      '    it opens with the project itself, then a guide to the commands, the interface as it really looks, and the ASCII drawings',
+      '    it opens with the project itself, then the interface as it really looks, and the ASCII drawings',
       '    open it, press {{c|Ctrl+P}}, choose "Save as PDF"',
       '',
       '  {{a|TAB COMPLETION IN 30 SECONDS}}',
@@ -391,7 +393,7 @@ window.SITE = {
       '',
       '  {{a|可打印版}}',
       '    整个网站可以打印成 A4 的 PDF —— {{u|dossier.html|dossier.html}}',
-      '    里面有项目介绍、命令指南、界面实景，还有那些 ASCII 画',
+      '    里面有项目介绍、界面实景，还有那些 ASCII 画',
       '    打开它，按 {{c|Ctrl+P}}，选「另存为 PDF」',
       '',
       '  {{a|TAB 补全怎么用}}',
