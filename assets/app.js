@@ -261,8 +261,8 @@
     /* 宽素材（戴夫 / 星露谷 / 小丑牌）直接显示，不逐字打印 */
     out = out.concat(artBlock(it.lines, '    ', { cls: it.wide ? 'artwrap' : '', instant: !!it.wide }));
     out.push('');
-    out.push('    ' + '{{d|' + libNote(it) + '}}');
-    if(it.src){ out.push('    ' + '{{d|src: ' + it.src + '}}'); }
+    out.push('{{n|}}' + '{{d|' + libNote(it) + '}}');
+    if(it.src){ out.push('{{n|}}' + '{{d|src: ' + it.src + '}}'); }
     out.push('');
     return out;
   }
@@ -402,17 +402,22 @@
   function treeLines(dir){
     /* tree 只打当前文件夹下面那整棵树。tree <dir> 已下线，取消注释可恢复 */
     dir = (dir || '').trim();
-    /* ↓ 已下线的 tree <dir>，取消注释可恢复
+    /* tree <dir>：指定文件夹就只打那一棵树；
+       指了不存在的路径要报错，不能默默打整棵树 */
     if(dir){
-      var oldTarget = absPath(dir);
-      if(fsFileAt(oldTarget)){
-        return ['  {{c|' + oldTarget + '}}  ' + (S.lang === 'zh'
-          ? '{{d|这是个文件，不是文件夹 —— 用}} {{c|cat ' + oldTarget + '}} {{d|打开它}}'
-          : '{{d|is a file, not a folder - open it with}} {{c|cat ' + oldTarget + '}}')];
+      var t = absPath(dir);
+      if(fsFileAt(t)){
+        return ['  {{c|' + t + '}}  ' + (S.lang === 'zh'
+          ? '{{d|这是个文件，不是文件夹 —— 用}} {{c|cat ' + t + '}} {{d|打开它}}'
+          : '{{d|is a file, not a folder - open it with}} {{c|cat ' + t + '}}')];
       }
-      if(oldTarget){ return treeRowsIn(oldTarget); }
+      if(!fsIsDir(t)){
+        return ['  ' + (S.lang === 'zh'
+          ? '{{a|tree:}} {{g|%PATH%}}{{a|: 没有那个文件夹 (No such file or directory)}}'
+          : '{{a|tree:}} {{g|%PATH%}}{{a|: No such file or directory}}').replace(/%PATH%/g, dir)];
+      }
+      return treeRowsIn(t);
     }
-    ↑ 已下线的 tree <dir> */
     var target = CWD;
     if(target){ return treeRowsIn(target); }
     var src = cmdText('tree');
@@ -471,11 +476,16 @@
 
   function typeLine(item, speed){
     if(item && item.artgroup){ return typeArtGroup(item.artgroup, speed); }
+    if(item && item.kvblock){ return typeKvBlock(item.kvblock, speed); }
     var isArt = (typeof item === 'object' && item !== null && item.art);
     var rawText = isArt ? '' : String(item);
     /* {{e|}} = 条目行：描述列固定在第 23 列，自动折行也回到这一列 */
     var isEntry = rawText.indexOf('{{e|}}') >= 0;
-    var el = newLine(isArt ? ('art' + (item.cls ? ' ' + item.cls : '')) : (isEntry ? 'entry' : ''));
+    /* {{n|}} = 缩进注释行（素材说明）：折行时仍跟在原来的位置 */
+    var isNote = rawText.indexOf('{{n|}}') >= 0;
+    if(isNote){ rawText = rawText.replace('{{n|}}', ''); }
+    var el = newLine(isArt ? ('art' + (item.cls ? ' ' + item.cls : ''))
+                        : (isEntry ? 'entry' : (isNote ? 'note' : '')));
 
     /* 等宽图形：逐字符打出来（跳过动画时整行给出） */
     if(isArt){
@@ -500,7 +510,7 @@
       return aStep();
     }
 
-    var segs = parse(String(item));
+    var segs = parse(rawText);          /* rawText 已经去掉 {{n|}} 标记 */
     if(reduceMotion || fast || speed === 0){
       segs.forEach(function(sp){ el.appendChild(buildSeg(sp, sp.t)); });
       scrollBottom();
@@ -526,6 +536,54 @@
       return step();
     }
     return nextSeg();
+  }
+
+  /* 两列网格（开机介绍的“标签 — 内容”）：
+     标签列和内容列分开置，内容折行也回到自己那一列，
+     任何宽度都不会乱。 */
+  function typeKvBlock(rows, speed){
+    if(!rows || !rows.length){ return Promise.resolve(); }
+    var box = document.createElement('div');
+    box.className = 'kv';
+    contentEl.appendChild(box);
+    scrollBottom();
+    var chain = Promise.resolve();
+    rows.forEach(function(row){
+      chain = chain.then(function(){
+        var k = document.createElement('span');
+        k.className = 'kv__k';
+        k.textContent = row.k || '';
+        var v = document.createElement('span');
+        v.className = 'kv__v';
+        box.appendChild(k);
+        box.appendChild(v);
+        var segs = parse(String(row.v || ''));
+        var spans = segs.map(function(sp){ return buildSeg(sp, ''); });
+        spans.forEach(function(s){ v.appendChild(s); });
+        if(reduceMotion || fast){
+          spans.forEach(function(sp, i){ sp.textContent = segs[i].t; });
+          scrollBottom();
+          return Promise.resolve();
+        }
+        var i = 0;
+        function nextSeg(){
+          if(i >= segs.length){ return Promise.resolve(); }
+          var txt = segs[i].t, k2 = 0;
+          function step(){
+            if(k2 >= txt.length){ i++; return nextSeg(); }
+            var take = fast ? txt.length - k2 : 1;
+            spans[i].textContent += txt.slice(k2, k2 + take);
+            k2 += take;
+            scrollBottom();
+            if(fast){ return step(); }
+            return sleep(speed).then(step);
+          }
+          return step();
+        }
+        return nextSeg();
+      });
+    });
+    return chain;
   }
 
   /* 整块素材装一个容器，共用一个横向滚动条 */
@@ -1070,7 +1128,9 @@
     echoCommand(cmdline);
     if(!cmdline){ return Promise.resolve(); }
     var parts = cmdline.split(/\s+/);
-    var name = parts[0].toLowerCase();
+    /* 命令名大小写敏感（真终端里 Ls 就是找不到 Ls）；
+       补全候选仍然不区分大小写 */
+    var name = parts[0];
     var args = parts.slice(1);
     var fn = COMMANDS[name];
     if(!fn){
@@ -1451,7 +1511,15 @@
       return printLines(av, 7);
     }).then(function(){
       fast = fastFor(part2);
-      return printLines(L('boot'), 2);
+      /* {{profile}} 占位符：换成两列网格块 */
+      var bootOut = [];
+      L('boot').forEach(function(line){
+        if(line === '{{profile}}'){
+          var P = S.profile || {};
+          bootOut.push({ kvblock: (P[S.lang] || P.en || []) });
+        } else { bootOut.push(line); }
+      });
+      return printLines(bootOut, 2);
     }).then(function(){
       booting = false;
       fast = false;

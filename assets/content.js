@@ -247,12 +247,8 @@ window.SITE = {
       '',
       '  GTIIT & Technion, 2023 - 2027. Looking forward to my next step in graduate studies.',
       '',
-      '  Programming      {{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}',
-      '                    {{a|MIPS}} · {{a|Game Boy Assembly (RGBDS)}}',
-      '  Software & Tools  {{a|Adobe Premiere Pro}} · {{a|Blender (basic modeling)}}',
-      '                    {{a|DaVinci Resolve (video editing)}}',
-      '  Mail             {{m|liu_jiarong2027@163.com}}',
       '',
+      '{{profile}}',
       '  {{d|Type}} {{c|cat README.md}} {{d|for the manual.}}'
     ],
     zh: [
@@ -264,12 +260,8 @@ window.SITE = {
       '',
       '  GTIIT & Technion, 2023 - 2027。准备读研中。',
       '',
-      '  编程            {{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}',
-      '                  {{a|MIPS}} · {{a|Game Boy 汇编（RGBDS）}}',
-      '  软件            {{a|Adobe Premiere Pro}} · {{a|Blender（基础建模）}}',
-      '                  {{a|DaVinci Resolve（视频剪辑）}}',
-      '  邮箱            {{m|liu_jiarong2027@163.com}}',
       '',
+      '{{profile}}',
       '  {{d|输入}} {{c|cat README.md}} {{d|看使用说明。}}'
     ]
   },
@@ -424,6 +416,26 @@ window.SITE = {
     ]
   },
 
+
+  /* ── 开机自我介绍里的「标签 — 内容」两列 ────────────────────────────
+     以前用固定空格对齐，窄屏一折行就乱了。现在拆成结构化数据，
+     由 app.js 渲染成两列网格，任何宽度都对得齐。 */
+  profile: {
+    en: [
+      { k: 'Programming',     v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}' },
+      { k: '',                v: '{{a|MIPS}} · {{a|Game Boy Assembly (RGBDS)}}' },
+      { k: 'Software & Tools', v: '{{a|Adobe Premiere Pro}} · {{a|Blender (basic modeling)}}' },
+      { k: '',                v: '{{a|DaVinci Resolve (video editing)}}' },
+      { k: 'Mail',            v: '{{m|liu_jiarong2027@163.com}}' }
+    ],
+    zh: [
+      { k: '编程', v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}' },
+      { k: '',      v: '{{a|MIPS}} · {{a|Game Boy 汇编（RGBDS）}}' },
+      { k: '软件', v: '{{a|Adobe Premiere Pro}} · {{a|Blender（基础建模）}}' },
+      { k: '',      v: '{{a|DaVinci Resolve（视频剪辑）}}' },
+      { k: '邮箱', v: '{{m|liu_jiarong2027@163.com}}' }
+    ]
+  },
   commands: {
 
     about: {

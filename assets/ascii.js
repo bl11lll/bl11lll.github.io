@@ -4,7 +4,7 @@
    重新生成：双击 素材库\入库.bat
    ============================================================ */
 window.ASCII_LIB = {
-  generated: '2026-11-28 21:59',
+  generated: '2026-11-29 23:47',
   items: [
     {
       id: 'cat',
@@ -32,7 +32,7 @@ window.ASCII_LIB = {
       sub: 'game',
       file: 'balatro.txt',
       title: { en: 'Balatro', zh: '小丑牌' },
-      note:  { en: 'The last hand with gold!', zh: '金注的最后一把！' },
+      note:  { en: 'The last Gold Stake run!', zh: '金注的最后一把！' },
       src: '',
       aliases: [],
       hidden: false,
@@ -275,7 +275,7 @@ window.ASCII_LIB = {
       sub: 'life',
       file: 'bedroom.txt',
       title: { en: 'Bedroom', zh: '卧室' },
-      note:  { en: 'Spending a comfortable Saturday in my own little room', zh: '在自己的小房间舒服的度过一个周六' },
+      note:  { en: 'Spending a comfortable Saturday in my little room', zh: '在自己的小房间舒服的度过一个周六' },
       src: '',
       aliases: [],
       hidden: false,
@@ -660,7 +660,7 @@ window.ASCII_LIB = {
       sub: 'cat',
       file: 'box.txt',
       title: { en: 'Box', zh: '此生最爱纸箱子' },
-      note:  { en: '', zh: '' },
+      note:  { en: 'My all-time favorite cardboard box', zh: '' },
       src: '',
       aliases: [],
       hidden: false,
@@ -688,7 +688,7 @@ window.ASCII_LIB = {
       sub: 'cat',
       file: 'guest.txt',
       title: { en: 'Guest', zh: '有其他小猫来家里做客' },
-      note:  { en: '', zh: '' },
+      note:  { en: 'There\'s another cat coming over to visit', zh: '' },
       src: '',
       aliases: [],
       hidden: false,
@@ -722,7 +722,7 @@ window.ASCII_LIB = {
       sub: 'cat',
       file: 'sneaky.txt',
       title: { en: 'Sneaky', zh: '鬼鬼祟祟的佳能' },
-      note:  { en: '', zh: '' },
+      note:  { en: 'Sneaky little Canon', zh: '' },
       src: '',
       aliases: [],
       hidden: false,
@@ -742,7 +742,7 @@ window.ASCII_LIB = {
       sub: 'cat',
       file: 'stretch.txt',
       title: { en: 'Stretch', zh: '开心到伸懒腰的午后' },
-      note:  { en: '', zh: '' },
+      note:  { en: 'A lazy afternoon, stretching with joy.', zh: '' },
       src: '',
       aliases: [],
       hidden: false,

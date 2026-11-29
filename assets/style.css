@@ -820,3 +820,20 @@ body.paper{
 /* 小字提示：{{t|...}} */
 .c-tiny{ font-size:0.78em; opacity:0.6; letter-spacing:0.02em; }
 .c-tiny-c{ font-size:0.78em; color:var(--cyan); letter-spacing:0.02em; }
+
+/* 开机介绍的两列（标签 — 内容）：内容折行也回到自己那一列 */
+.kv{
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  column-gap:2ch;
+  row-gap:1px;
+  margin:2px 0 6px;
+  padding-left:2ch;
+  font:inherit;
+  color:inherit;
+}
+.kv__k{ color:var(--dim); white-space:nowrap; }
+.kv__v{ min-width:0; }
+.kv__v a{ color:var(--cyan); }
+/* 素材说明行：折行时保持折号对齐 */
+.ln.note{ padding-left:4ch; }
