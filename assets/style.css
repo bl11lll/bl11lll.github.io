@@ -425,13 +425,15 @@ a.c-link:hover{color:#8FD8FF}
   .log{font-size:11.5px}
   .keys__grid{gap:14px 18px}
   .keys__note{font-size:11px;margin-top:13px;padding-top:10px}
-  /* 手机端快捷命令条 */
-  .cmdbar{
+  /* 手机端快捷命令条 —— **已下线**（第 95 轮）
+     底部多了「面板」和「历史」两个按钮，命令清单在面板里，这排按钮就重复了。
+     按「下线不删」的约定保留原文，取消注释即可恢复。 */
+  /* .cmdbar{
     display:flex;
     flex-wrap:wrap;
     gap:7px;
     width:100%;
-  }
+  } */
   .cmdbar button{
     font:inherit;
     font-size:12px;

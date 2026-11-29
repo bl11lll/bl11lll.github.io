@@ -229,7 +229,9 @@ window.SITE = {
          '    {{c|tree}} takes a **folder** only - and {{c|Tab}} completes folders only',
          '    to open a file use {{c|cat gallery/game/balatro.txt}}',
          '    {{c|tree}} is read-only: it looks, it never changes the current directory', */
-      '    A fixed bar at the bottom of the window holds the common commands as buttons.',
+      '    You never have to type on a phone: the two buttons at the bottom open',
+      '    the command list with the file tree, and your command history;',
+      '    completion candidates pop up as you type.',
       '',
       '  {{d|Want my resume? Just email me!}}',
       '  {{d|Type}} {{c|contact}} {{d|to see how to reach me}}',
@@ -294,7 +296,8 @@ window.SITE = {
          '    {{c|tree}} 的参数只能是**文件夹**；按 {{c|Tab}} 时也只补文件夹',
          '    要看文件用 {{c|cat gallery/game/balatro.txt}}',
          '    {{c|tree}} 是只读的：它只看，不会改变当前目录', */
-      '    窗口底部设有常驻栏，内置常用命令快捷按钮。',
+      '    手机上可以全程不打字：底部两个按钮，「面板」打开命令清单和文件树，',
+      '    「历史」翻你敲过的命令；打字时还会弹出补全候选。',
       '',
       '  {{d|想看简历？发邮件给我吧！}}',
       '  {{d|输入}} {{c|contact}} {{d|看联系方式}}',
