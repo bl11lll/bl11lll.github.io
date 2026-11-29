@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Jiarong Liu — Supplementary Material</title>
+<meta name="description" content="A printable A4 dossier printed from my terminal website — ASCII drawings, photos, logs, and a playable terminal." />
+<meta name="theme-color" content="#8C948F" />
+<link rel="icon" href="assets/img/favicon.ico" sizes="16x16 32x16" />
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png" sizes="32x32" />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://bl11lll.github.io/dossier.html" />
+<meta property="og:site_name" content="Jiarong Liu" />
+<meta property="og:title" content="Jiarong Liu — Supplementary Material" />
+<meta property="og:description" content="A printable A4 dossier printed from my terminal website." />
+<meta property="og:image" content="https://bl11lll.github.io/assets/img/og.png" />
+<link rel="canonical" href="https://bl11lll.github.io/dossier.html" />
+
+<link rel="stylesheet" href="assets/dossier.css?v=92" />
+</head>
+<body>
+
+<div class="dtools">
+  <b>A4 附加材料 / Supplementary Material</b>
+  <span class="dtools__tip">按 Ctrl+P → 目标选「另存为 PDF」/ press Ctrl+P → Save as PDF</span>
+  <button type="button" id="btn-print">打印 / Print</button>
+  <a href="index.html">← 终端首页 / terminal</a>
+</div>
+
+<main id="pages">
+  <noscript><p style="padding:24px;font:14px monospace">这份档案册需要 JavaScript。/ This dossier needs JavaScript.</p></noscript>
+</main>
+
+<script src="assets/content.js?v=92"></script>
+<script src="assets/ascii.js?v=92"></script>
+<script src="assets/dossier.js?v=92"></script>
+<script>
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+</script>
+</body>
+</html>

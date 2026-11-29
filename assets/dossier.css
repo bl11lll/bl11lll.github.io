@@ -1,0 +1,335 @@
+/* ==========================================================================
+   dossier.css —— 打印档案册的版式（配合 dossier.html）
+   --------------------------------------------------------------------------
+   目标：浏览器直接 Ctrl+P → 另存为 PDF，得到一份 8-10 页的 A4 附加材料。
+   设计：浅底彩色（白纸 + 深墨绿/琥珀/青），等宽字体，页脚带网址与二维码。
+   ========================================================================== */
+
+/* ── 页面尺寸 ────────────────────────────────────────────────────────── */
+@page{
+  size:210mm 297mm;
+  margin:0;
+}
+
+/* 本地字体（与主站同一份，离线可用）。档案册不依赖 style.css */
+@font-face{
+  font-family:'JBMono';
+  src:url('fonts/JetBrainsMono-latin.woff2') format('woff2');
+  font-weight:400 700;
+  font-style:normal;
+  font-display:block;
+}
+
+:root{
+  --ink:      #1A2420;   /* 正文 */
+  --ink-dim:  #5A6A62;   /* 次级信息 */
+  --ink-line: #C9D3CC;   /* 分隔线 */
+  --pg-green: #0B6E4B;   /* 浅底上的深绿 */
+  --pg-amber: #8A5A00;   /* 浅底上的深琥珀 */
+  --pg-cyan:  #0F5E86;   /* 浅底上的深青 */
+  --pg-wash:  #F2F6F2;   /* 浅底上的极淡底纹 */
+  --mono:"JBMono","Microsoft YaHei",ui-monospace,Consolas,"Courier New",monospace;
+  --sans:"Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+
+/* ── 屏幕预览：把每页画成一张纸 ─────────────────────────────────────── */
+html,body{
+  margin:0;
+  padding:0;
+  background:#8C948F;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-variant-ligatures:none;
+}
+body{
+  padding:22px 0 46px;
+}
+
+/* 预览工具条：只在屏幕上出现 */
+.dtools{
+  position:sticky; top:0; z-index:20;
+  display:flex; gap:14px; align-items:center; justify-content:center; flex-wrap:wrap;
+  padding:11px 16px; margin:0 auto 20px;
+  max-width:210mm;
+  background:#12181A; color:#C8D3CB;
+  border:1px solid #2A3436; border-radius:8px;
+  font:400 12.5px/1.5 var(--mono);
+}
+.dtools b{ color:#7CFF6B; font-weight:700; }
+.dtools button{
+  font:400 12.5px/1 var(--mono);
+  color:#12181A; background:#7CFF6B;
+  border:0; border-radius:5px; padding:8px 14px; cursor:pointer;
+}
+.dtools button:hover{ background:#E8FF4D; }
+.dtools a{ color:#57C7FF; text-decoration:none; }
+.dtools__tip{ opacity:.72; }
+
+/* ── 一张纸 ─────────────────────────────────────────────────────────── */
+.page{
+  width:210mm;
+  min-height:297mm;
+  margin:0 auto 20px;
+  padding:16mm 17mm 14mm;
+  box-sizing:border-box;
+  position:relative;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(0,0,0,.34);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.page:last-of-type{ margin-bottom:0; }
+
+/* 页脚：网址 + 二维码 + 页码 */
+.pfoot{
+  position:absolute; left:17mm; right:17mm; bottom:9mm;
+  display:flex; align-items:flex-end; gap:8mm;
+  padding-top:3.5mm;
+  border-top:.5pt solid var(--ink-line);
+  font:400 8.6pt/1.45 var(--mono);
+  color:var(--ink-dim);
+}
+.pfoot__url{ color:var(--pg-green); word-break:break-all; }
+.pfoot__qr{
+  width:19mm; height:19mm; flex:0 0 auto;
+  background:#fff; border:.5pt solid var(--ink-line);
+}
+.pfoot__no{ margin-left:auto; white-space:nowrap; }
+.pfoot__tag{ color:var(--pg-amber); }
+
+/* ── 封面 ───────────────────────────────────────────────────────────── */
+.cover{
+  background:#fff;
+  padding-top:24mm;
+}
+.cover__win{
+  border:1.4pt solid #1A2420;
+  border-radius:3mm;
+  overflow:hidden;
+}
+.cover__bar{
+  display:flex; align-items:center; gap:3mm;
+  padding:2.4mm 4mm;
+  background:#F2F6F2;
+  border-bottom:1.4pt solid #1A2420;
+  font:400 8.4pt/1 var(--mono);
+  color:var(--ink-dim);
+}
+.cover__dots{ display:flex; gap:1.8mm; }
+.cover__dots i{
+  width:2.6mm; height:2.6mm; border-radius:50%;
+  border:.7pt solid #1A2420; display:block;
+}
+.cover__dots i:first-child{ background:#FF5F57; }
+.cover__dots i:nth-child(2){ background:#FFBD2E; }
+.cover__dots i:nth-child(3){ background:#28C840; }
+.cover__name{
+  margin:0; padding:16mm 12mm 6mm;
+  font:700 30pt/1.22 var(--mono);
+  letter-spacing:.01em;
+}
+.cover__zh{ margin:0 12mm 0; font:400 13pt/1.5 var(--mono); color:var(--ink-dim); }
+.cover__rule{ height:1.2pt; background:#1A2420; margin:8mm 12mm; }
+.cover__tag{
+  margin:0 12mm 10mm;
+  font:400 12pt/1.72 var(--mono);
+  color:var(--ink);
+}
+.cover__tag b{ color:var(--pg-green); font-weight:700; }
+.cover__tag span{ color:var(--pg-amber); }
+.cover__arts{
+  margin:6mm 12mm 0;
+}
+.cover__arts pre{
+  margin:0; font:400 8.4pt/1.2 var(--mono);
+  color:#243028; white-space:pre;
+}
+.cover__hint{
+  margin:10mm 12mm 0; padding-top:6mm;
+  border-top:.5pt solid var(--ink-line);
+  font:400 9pt/1.75 var(--mono);
+  color:var(--ink-dim);
+}
+.cover__hint b{ color:var(--pg-cyan); font-weight:700; }
+
+/* ── 通用页内排版 ───────────────────────────────────────────────────── */
+.ptitle{
+  margin:0 0 1.6mm;
+  font:700 15pt/1.3 var(--mono);
+  color:var(--ink);
+}
+.ptitle span{ color:var(--pg-green); }
+.ptitle small{
+  display:block; margin-top:1.4mm;
+  font:400 8.6pt/1.4 var(--mono); color:var(--ink-dim);
+}
+.ptitle::after{
+  content:""; display:block; height:1.2pt;
+  background:#1A2420; margin-top:4.2mm;
+}
+.pbody{ flex:1 1 auto; }
+.psub{
+  margin:6mm 0 3mm;
+  font:700 10.6pt/1.35 var(--mono);
+  color:var(--ink);
+}
+.psub::before{
+  content:""; display:block; width:12mm; height:1pt;
+  background:var(--pg-green); margin-bottom:2.6mm;
+}
+.pnote{
+  margin:6mm 0 0; padding:3.4mm 4mm;
+  background:var(--pg-wash);
+  border-left:1.4pt solid var(--pg-green);
+  font:400 9pt/1.7 var(--mono);
+  color:var(--ink);
+}
+.pnote b{ color:var(--pg-green); }
+
+/* 文案块（沿用终端的标记语法） */
+.blk{ margin:0; padding:0; list-style:none; }
+.blk li{
+  font:400 10.4pt/1.66 var(--mono);
+  color:var(--ink);
+  white-space:pre-wrap;
+}
+.blk li + li{ margin-top:1.2mm; }
+.blk li.blank{ height:3mm; }
+.blk .g{ color:var(--pg-green); font-weight:700; }
+.blk .a{ color:var(--pg-amber); font-weight:700; }
+.blk .c{ color:var(--pg-cyan); }
+.blk .d{ color:var(--ink-dim); }
+.blk .m{ color:var(--pg-cyan); }
+.blk .u{ color:var(--pg-cyan); text-decoration:underline; }
+.blk .entry{ padding-left:0; }
+
+/* 双栏 */
+.pcols{ display:flex; gap:8mm; }
+.pcols > *{ flex:1 1 0; min-width:0; }
+
+/* ── ASCII 画廊 ─────────────────────────────────────────────────────── */
+.gal{ margin:0; padding:0; list-style:none; }
+.gal__item{
+  break-inside:avoid; page-break-inside:avoid;
+  margin:0 0 7mm;
+  border:.5pt solid var(--ink-line);
+  padding:3.6mm 4mm 4mm;
+}
+/* 窄画并排 */
+.gal{ display:flex; flex-wrap:wrap; gap:6mm; align-items:flex-start; }
+.gal__item{ margin:0; width:100%; box-sizing:border-box; }
+.gal__item--narrow{ width:calc(50% - 3mm); }
+.gal__hd{
+  display:flex; align-items:baseline; gap:3mm;
+  margin-bottom:2.6mm;
+  font:400 9.6pt/1.3 var(--mono);
+}
+.gal__name{ color:var(--pg-green); font-weight:700; }
+.gal__size{ margin-left:auto; color:var(--ink-dim); font-size:8pt; }
+.gal__note{ margin-bottom:3mm; font:400 8.6pt/1.5 var(--mono); color:var(--ink-dim); }
+.gal pre{
+  margin:0; overflow:hidden;
+  font-family:var(--mono);
+  line-height:1.16;
+  color:#243028; white-space:pre;
+  width:100%;
+}
+/* 字号由 dossier.js 按每张画的列数/行数算好后内联给出 */
+
+/* 大图独占页 */
+.page--art .gal__item{ margin:0; padding:4mm 4mm 4.5mm; }
+.page--art .pbody{ display:flex; flex-direction:column; }
+
+/* 索引页 */
+.gidx{
+  margin:0; padding:0; list-style:none;
+  columns:2; column-gap:8mm;
+}
+.gidx li{
+  break-inside:avoid; page-break-inside:avoid;
+  font:400 9pt/1.62 var(--mono);
+  color:var(--ink);
+  padding:.7mm 0;
+  border-bottom:.4pt dotted var(--ink-line);
+}
+.gidx .p{ color:var(--ink-dim); }
+.gidx .s{ color:var(--pg-amber); }
+
+/* ── 怎么玩 ─────────────────────────────────────────────────────────── */
+.play__cmds{
+  margin:0; padding:0; list-style:none;
+  font:400 9.6pt/1.72 var(--mono);
+}
+.play__cmds li{ white-space:pre; }
+.play__cmds .c{ color:var(--pg-cyan); }
+.play__cmds .d{ color:var(--ink-dim); }
+.play__keys{
+  margin:4mm 0 0; padding:0; list-style:none;
+  display:flex; flex-wrap:wrap; gap:3.5mm 7mm;
+}
+.play__key{
+  display:flex; align-items:center; gap:2.4mm;
+  font:400 9pt/1.4 var(--mono); color:var(--ink-dim);
+}
+.play__keybox{
+  margin:0; padding:1.4mm 2mm;
+  border:.7pt solid #1A2420; border-radius:1.4mm;
+  background:#fff; color:#1A2420;
+  font:400 8.6pt/1.26 var(--mono);
+  white-space:pre;
+}
+.play__keydesc{ max-width:26mm; }
+.play__shot{
+  margin:5mm 0 0;
+  border:.8pt solid #1A2420;
+  max-width:118mm;
+}
+.play__shot img{ display:block; width:100%; }
+.play__cap{
+  margin:1.8mm 0 0; font:400 8.2pt/1.5 var(--mono); color:var(--ink-dim);
+}
+
+/* ── 联系方式页 ─────────────────────────────────────────────────────── */
+.contact__rows{ margin:0; padding:0; list-style:none; }
+.contact__rows li{
+  display:flex; gap:5mm;
+  font:400 10.4pt/1.72 var(--mono);
+  color:var(--ink);
+}
+.contact__rows .k{ width:26mm; flex:0 0 auto; color:var(--ink-dim); }
+.contact__rows .v{ color:var(--ink); }
+.contact__qr{
+  display:flex; gap:7mm; align-items:center;
+  margin:8mm 0 0; padding:5mm;
+  border:.8pt solid #1A2420; background:var(--pg-wash);
+}
+.contact__qr img{ width:34mm; height:34mm; flex:0 0 auto; background:#fff; }
+.contact__qr div{ font:400 9.4pt/1.68 var(--mono); color:var(--ink); }
+.contact__qr b{ color:var(--pg-green); }
+.contact__qr em{ font-style:normal; color:var(--pg-amber); }
+
+/* ── 窄屏预览 ───────────────────────────────────────────────────────── */
+@media (max-width:820px){
+  .page{ width:100%; min-height:auto; margin:0 0 14px; padding:18px 16px 14px; }
+  .pfoot{ position:static; margin-top:12px; }
+  .dtools{ border-radius:0; margin:0 0 14px; }
+  .cover{ padding-top:0; }
+}
+
+/* ── 打印 ───────────────────────────────────────────────────────────── */
+@media print{
+  html,body{ background:#fff; }
+  body{ padding:0; }
+  .dtools{ display:none !important; }
+  .page{
+    width:210mm; height:297mm; min-height:297mm;
+    margin:0; box-shadow:none;
+    break-after:page; page-break-after:always;
+    border:0;
+  }
+  .page:last-of-type{ break-after:auto; page-break-after:auto; }
+  .pfoot{ position:absolute; }
+  .gal__item,.gidx li,.blk li{ break-inside:avoid; page-break-inside:avoid; }
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
