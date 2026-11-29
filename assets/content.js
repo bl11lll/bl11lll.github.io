@@ -770,5 +770,30 @@ window.SITE = {
       ['+------+', '|Ctrl+L|', '+------+', '清屏'],
       ['+------+', '|  Esc |', '+------+', '清空输入']
     ]
+  },
+
+  /* ── 移动端：命令抽屉 / 补全候选 / 历史 ───────────────────────────── */
+  mobile: {
+    cmds:      { en: 'commands',        zh: '命令' },
+    files:     { en: 'files here',      zh: '这里的文件' },
+    hist:      { en: 'history',         zh: '历史命令' },
+    title:     { en: 'command panel',   zh: '命令面板' },
+    histTitle: { en: 'command history', zh: '历史命令' },
+    up:        { en: 'up one level',    zh: '往上一层' },
+    empty:     { en: 'nothing here yet', zh: '这里还是空的' },
+    close:     { en: 'close',           zh: '关闭' },
+    panel:     { en: 'panel',           zh: '面板' },
+    histBtn:   { en: 'history',         zh: '历史' },
+    needsArg:  { en: 'needs a path',    zh: '要带路径' },
+    /* 抽屉里那几条没有 desc 的命令，单独给一句说明 */
+    cmdHint: {
+      cd:    { en: 'change folder', zh: '切换目录' },
+      help:  { en: 'all commands',  zh: '所有命令' },
+      ls:    { en: 'list folder',   zh: '列出目录' },
+      cat:   { en: 'read a file',   zh: '读取文件' },
+      clear: { en: 'clear screen',  zh: '清屏' },
+      date:  { en: 'current time',  zh: '当前时间' },
+      pwd:   { en: 'current path',  zh: '当前路径' }
+    }
   }
 };

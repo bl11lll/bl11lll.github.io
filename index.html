@@ -28,7 +28,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://bl11lll.github.io/index.html?lang=zh" />
 <link rel="alternate" hreflang="x-default" href="https://bl11lll.github.io/index.html" />
 
-<link rel="stylesheet" href="assets/style.css?v=87" />
+<link rel="stylesheet" href="assets/style.css?v=88" />
 </head>
 <body>
 
@@ -54,6 +54,7 @@
     </div>
 
     <div class="footer">
+      <div class="suggest" id="suggest" hidden aria-label="补全候选 / completions"></div>
       <form class="promptline" id="form" autocomplete="off">
         <span class="prompt" id="prompt" aria-hidden="true">~/site %</span>
         <span class="editable">
@@ -64,6 +65,10 @@
         </span>
       </form>
       <p class="hint" id="hint"></p>
+      <div class="mtools" id="mtools">
+        <button type="button" class="mtools__btn" id="btn-sheet" aria-label="命令面板 / command panel"><b>≡</b><span id="lbl-panel"></span></button>
+        <button type="button" class="mtools__btn" id="btn-hist" aria-label="历史命令 / command history"><b>↰</b><span id="lbl-hist"></span></button>
+      </div>
     </div>
   </section>
 
@@ -82,8 +87,17 @@
 
 </div>
 
-<script src="assets/content.js?v=87"></script>
-<script src="assets/ascii.js?v=87"></script>
-<script src="assets/app.js?v=87"></script>
+<script src="assets/content.js?v=88"></script>
+<div class="msheet__scrim" id="sheet-scrim" hidden></div>
+<section class="msheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="命令面板 / command panel">
+  <div class="msheet__head">
+    <b id="sheet-title"></b>
+    <button type="button" class="msheet__close" id="sheet-close" aria-label="关闭 / close">✕</button>
+  </div>
+  <div class="msheet__body" id="sheet-body"></div>
+</section>
+
+<script src="assets/ascii.js?v=88"></script>
+<script src="assets/app.js?v=88"></script>
 </body>
 </html>

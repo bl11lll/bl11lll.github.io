@@ -1687,6 +1687,8 @@
     }
     renderKeys();
     renderCmdbar();
+    refreshMobileLabels();
+    renderSuggest();
   }
 
   function rerenderAll(){
@@ -1838,6 +1840,283 @@
     });
   }
 
+
+  /* ── 移动端：命令抽屉 / 补全候选 / 历史 ─────────────────────────────
+     手机上没有物理 Tab 键，↑↓ 也按不出来，所以桌面的补全和历史在手机上等于没有。
+     这里补三样（都只在窄屏 ≤639px 出现，桌面端完全不受影响）：
+       B. 底部抽屉 —— 上半是命令清单，下半是当前目录的可点文件树
+                      （点目录 = cd，点文件 = cat）
+       C. 补全候选条 —— 输入时实时给候选，点一下填进去（等于手机上的 Tab）
+       D. 历史命令 —— 最近 20 条，点一下填回输入框
+     文案在 content.js 的 mobile 块里，跟其它文案一个入口。 */
+  var sheetEl     = document.getElementById('sheet');
+  var sheetScrim  = document.getElementById('sheet-scrim');
+  var sheetBody   = document.getElementById('sheet-body');
+  var sheetTitle  = document.getElementById('sheet-title');
+  var sheetCloseB = document.getElementById('sheet-close');
+  var suggestEl   = document.getElementById('suggest');
+  var btnSheet    = document.getElementById('btn-sheet');
+  var btnHist     = document.getElementById('btn-hist');
+  var lblPanel    = document.getElementById('lbl-panel');
+  var lblHist     = document.getElementById('lbl-hist');
+  var MOBILE_MAX  = 639;                 /* 跟 CSS 的移动端断点一致 */
+  function isMobile(){ return (window.innerWidth || 9999) <= MOBILE_MAX; }
+
+  function M(key){
+    var m = S.mobile || {};
+    var o = m[key];
+    return (o && (o[S.lang] || o.en)) || '';
+  }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  /* 跑一条命令：跟命令条按钮的点击处理一模一样 */
+  function runCommand(cmd){
+    if(!cmd){ return; }
+    pushHistory(cmd);
+    histIndex = history.length;
+    cmdLog.push(cmd);
+    enqueue(function(){ fast = false; return execute(cmd); });
+  }
+
+  /* ── B. 抽屉 ──────────────────────────────────────────────────── */
+  var sheetMode = 'main';
+  function sheetHtmlMain(){
+    var h = [];
+    /* 上半：命令清单 */
+    h.push('<div class="msheet__sec">');
+    h.push('<div class="msheet__label">' + esc(M('cmds')) + '</div>');
+    h.push('<div class="msheet__grid">');
+    COMMAND_NAMES.forEach(function(n){
+      var d = cmdDesc(n);
+      if(!d){
+        /* help / ls / cd / cat 这些没有 desc，补一句简短说明 */
+        var hint = (S.mobile && S.mobile.cmdHint && S.mobile.cmdHint[n.toLowerCase()]);
+        if(hint){ d = hint[S.lang] || hint.en || ''; }
+      }
+      var needArg = (ARG_KIND[n.toLowerCase()] !== undefined);
+      h.push('<button type="button" class="msheet__cmd' + (needArg ? ' is-arg' : '') +
+             '" data-cmd="' + esc(n) + '"' + (needArg ? ' title="' + esc(M('needsArg')) + '"' : '') + '>' +
+             '<b>' + esc(n) + '</b>' + (d ? '<span>' + esc(d) + '</span>' : '') + '</button>');
+    });
+    h.push('</div></div>');
+    /* 下半：当前目录的文件树 */
+    h.push('<div class="msheet__sec">');
+    h.push('<div class="msheet__label">' + esc(M('files')) +
+           ' <code>~/site' + (CWD ? '/' + esc(CWD) : '') + '</code></div>');
+    var node = fsChildren(CWD);
+    var items = [];
+    if(CWD){
+      items.push('<button type="button" class="msheet__file" data-cd="..">../<span>' + esc(M('up')) + '</span></button>');
+    }
+    if(node){
+      node.dirs.forEach(function(d){
+        items.push('<button type="button" class="msheet__file" data-cd="' + esc(d) + '">' + esc(d) + '/</button>');
+      });
+      node.files.forEach(function(f){
+        if(f.hidden){ return; }              /* 隐藏素材不出现在列表里 */
+        items.push('<button type="button" class="msheet__file" data-cat="' + esc(f.name) + '">' + esc(f.name) + '</button>');
+      });
+    }
+    if(!items.length){
+      items.push('<div class="msheet__empty">' + esc(M('empty')) + '</div>');
+    }
+    h.push('<div class="mmsheet__files">' + items.join('') + '</div>');
+    h.push('</div>');
+    return h.join('');
+  }
+  function sheetHtmlHistory(){
+    var h = ['<div class="msheet__sec">'];
+    h.push('<div class="msheet__label">' + esc(M('hist')) + '</div>');
+    if(!history.length){
+      h.push('<div class="msheet__empty">' + esc(M('empty')) + '</div>');
+    } else {
+      h.push('<div class="mmsheet__files">');
+      history.slice(-20).reverse().forEach(function(c){
+        h.push('<button type="button" class="msheet__file" data-fill="' +
+               encodeURIComponent(c) + '">' + esc(c) + '</button>');
+      });
+      h.push('</div>');
+    }
+    h.push('</div>');
+    return h.join('');
+  }
+  function openSheet(mode){
+    if(!sheetEl){ return; }
+    sheetMode = mode || 'main';
+    sheetTitle.textContent = (sheetMode === 'hist') ? M('histTitle') : M('title');
+    sheetBody.innerHTML = (sheetMode === 'hist') ? sheetHtmlHistory() : sheetHtmlMain();
+    sheetEl.hidden = false;
+    if(sheetScrim){ sheetScrim.hidden = false; }
+    /* 收起软键盘：不然键盘会把抽屉顶到屏幕外面去 */
+    try{ inputEl.blur(); }catch(e){}
+  }
+  function closeSheet(focus){
+    if(!sheetEl){ return; }
+    sheetEl.hidden = true;
+    if(sheetScrim){ sheetScrim.hidden = true; }
+    if(focus !== false){ focusInput(); }
+  }
+  function refreshSheet(){
+    if(sheetEl && !sheetEl.hidden){ openSheet(sheetMode); }
+  }
+
+  /* ── C. 补全候选条 ────────────────────────────────────────────────
+     匹配规则跟桌面端的 complete() 完全一致（命令名不区分大小写、
+     文件和目录区分大小写、只补当前这一层）。
+     这里单独写一份是为了不去动 complete() 的行为 —— 两边要改一起改。 */
+  function suggestMatches(){
+    var v = inputEl.value;
+    if(!v){ return null; }
+    var parts = v.split(/\s+/);
+    var isFirst = parts.length === 1;
+    var typed = parts[parts.length - 1];
+    if(!typed){ return null; }
+    var matches = [];
+    if(isFirst){
+      matches = COMMAND_NAMES.filter(function(c){
+        return c.toLowerCase().indexOf(typed.toLowerCase()) === 0;
+      });
+    } else {
+      var cmdName = (parts[0] || '').toLowerCase();
+      var kind = ARG_KIND[cmdName];
+      if(kind !== 'path' && kind !== 'dir'){ return null; }
+      var slash = typed.lastIndexOf('/');
+      var base = slash >= 0 ? typed.slice(0, slash + 1) : '';
+      var name = slash >= 0 ? typed.slice(slash + 1) : typed;
+      var dirAbs = absPath(base.replace(/\/$/, ''));
+      var node = fsChildren(dirAbs);
+      if(node){
+        var cands = [];
+        node.dirs.forEach(function(s){ cands.push(base + s + '/'); });
+        if(kind === 'path'){
+          node.files.forEach(function(f){
+            if(f.hidden){ return; }
+            cands.push(base + f.name);
+          });
+        }
+        matches = cands.filter(function(c){
+          return c.slice(base.length).indexOf(name) === 0;
+        });
+      }
+    }
+    if(!matches.length){ return null; }
+    return { matches: matches, isFirst: isFirst, base: base || '' };
+  }
+  function fillSuggestion(c){
+    var parts = inputEl.value.split(/\s+/);
+    var isFirst = parts.length === 1;
+    var head = parts.slice(0, parts.length - 1).join(' ');
+    inputEl.value = (head ? head + ' ' : '') + c + (isFirst ? ' ' : '');
+    syncCursor();
+    renderSuggest();
+  }
+  function hideSuggest(){
+    if(!suggestEl){ return; }
+    suggestEl.hidden = true;
+    suggestEl.innerHTML = '';
+  }
+  function renderSuggest(){
+    if(!suggestEl){ return; }
+    if(!isMobile()){ hideSuggest(); return; }
+    var r = suggestMatches();
+    if(!r){ hideSuggest(); return; }
+    var items = [];
+    r.matches.slice(0, 8).forEach(function(c){
+      var label = r.isFirst ? c : c.slice(r.base.length);
+      items.push('<button type="button" class="suggest__item" data-fill="' +
+                 encodeURIComponent(c) + '">' + esc(label) + '</button>');
+    });
+    if(!items.length){ hideSuggest(); return; }
+    suggestEl.innerHTML = items.join('');
+    suggestEl.hidden = false;
+  }
+
+  /* ── D + B 的事件绑定 ─────────────────────────────────────────── */
+  function refreshMobileLabels(){
+    if(lblPanel){ lblPanel.textContent = M('panel'); }
+    if(lblHist){ lblHist.textContent = M('histBtn'); }
+    if(sheetCloseB){ sheetCloseB.setAttribute('aria-label', M('close') + ' / close'); }
+  }
+  function bindMobile(){
+    refreshMobileLabels();
+    if(btnSheet){
+      btnSheet.addEventListener('click', function(){ openSheet('main'); });
+    }
+    if(btnHist){
+      btnHist.addEventListener('click', function(){ openSheet('hist'); });
+    }
+    if(sheetCloseB){
+      sheetCloseB.addEventListener('click', function(){ closeSheet(); });
+    }
+    if(sheetScrim){
+      sheetScrim.addEventListener('click', function(){ closeSheet(); });
+    }
+    if(sheetBody){
+      sheetBody.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('button') : null;
+        if(!b){ return; }
+        var cd   = b.getAttribute('data-cd');
+        var cat  = b.getAttribute('data-cat');
+        var fill = b.getAttribute('data-fill');
+        var cmd  = b.getAttribute('data-cmd');
+        if(cd !== null && cd !== undefined){
+          runCommand('cd ' + cd);
+          /* cd 之后刷新文件树（等命令跑完再刷） */
+          setTimeout(function(){ refreshSheet(); }, 400);
+          return;
+        }
+        if(cat !== null && cat !== undefined){
+          runCommand('cat ' + (CWD ? CWD + '/' : '') + cat);
+          closeSheet(false);
+          return;
+        }
+        if(fill !== null && fill !== undefined){
+          inputEl.value = decodeURIComponent(fill);
+          syncCursor();
+          closeSheet(false);
+          renderSuggest();
+          return;
+        }
+        if(cmd !== null && cmd !== undefined){
+          if(ARG_KIND[cmd.toLowerCase()]){
+            /* 要带参数的命令：只填命令词，让用户接着选文件 */
+            inputEl.value = cmd + ' ';
+            syncCursor();
+            closeSheet(false);
+            renderSuggest();
+          } else {
+            runCommand(cmd);
+            closeSheet(false);
+          }
+          return;
+        }
+      });
+    }
+    if(suggestEl){
+      suggestEl.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('button[data-fill]') : null;
+        if(!b){ return; }
+        fillSuggestion(decodeURIComponent(b.getAttribute('data-fill')));
+      });
+    }
+    /* 打字时实时更新候选 */
+    inputEl.addEventListener('input', function(){ renderSuggest(); });
+    /* 回到宽屏就把抽屉和候选条收掉 */
+    window.addEventListener('resize', function(){
+      if(!isMobile()){
+        closeSheet(false);
+        hideSuggest();
+      }
+    });
+    /* Esc 关闭抽屉 */
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && sheetEl && !sheetEl.hidden){ closeSheet(); }
+    });
+  }
+
   /* ── 启动 ────────────────────────────────────────────────────────── */
   /* 语言：**默认英文**。
      地址栏上的 ?lang=zh 也能开中文，但**只在这次访问生效** —— 读完就从地址栏去掉，
@@ -1864,6 +2143,7 @@
   bindLangBar();
   bindDots();
   bindCmdbar();
+  bindMobile();
   startLog();
   syncCursor();
   syncLangBarState();     /* 初始状态：没在打印，按钮可点 */
