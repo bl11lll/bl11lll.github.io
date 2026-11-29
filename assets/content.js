@@ -97,8 +97,8 @@ window.SITE = {
         zh: '  {{d|ASCII 素描，按类型分好了 —— 输入}} {{c|cd gallery}} {{d|进去看。}}'
       },
       inside: {
-        en: '  {{d|ASCII sketches, grouped by kind - type}} {{c|cd game}} {{d|or}} {{c|cd life}} {{d|to go deeper.}}',
-        zh: '  {{d|ASCII 素描，按类型分好了 —— 输入}} {{c|cd game}} {{d|或}} {{c|cd life}} {{d|再往下一层。}}'
+        en: '  {{d|Type}} {{c|cd life}} {{d|to go deeper.}}',
+        zh: '  {{d|输入}} {{c|cd life}} {{d|去往下一层吧}}'
       }
     }
   },
@@ -389,7 +389,7 @@ window.SITE = {
         '{{e|}}  {{a|[06]}} Sports          Into swimming (and actually swimming, not just splashing around). Thinking about picking up tennis next.',
         '{{e|}}  {{a|[07]}} Gaming          Light farming & roguelike player. Resident of {{g|Stardew Valley}}, occasional diver in {{g|Dave the Diver}}, and previously doing wild math in {{g|Balatro}}.',
         '{{e|}}  {{a|[08]}} Cinema          Enjoy documentaries, casual watches, and mind-bending films. Favorites this year: {{g|Paprika}} and {{g|Swing Girls}}.',
-        '{{e|}}  {{a|[09]}} Canon           Yes, I have a cat. Its name is Canon.',
+        '{{e|}}  {{a|[09]}} Canon           Yes, I have a cat. Her name is Canon.',
         ''
       ],
       zh: [
@@ -670,7 +670,7 @@ window.SITE = {
       '  {{a|2026.11.23}}  {{d|the CV reached its seventh draft — finally done}}',
       '  {{a|2026.11.16}}  {{d|the practice room light stayed on late, and that is when ideas come}}',
       '  {{a|2026.11.09}}  {{d|Canon fell asleep on the laptop again and sent my friends a bunch of nonsense messages}}',
-      '  {{a|2026.11.02}}  {{d|the stone clay dried overnight and finally hardened into shape}}',
+      '  {{a|2026.11.02}}  {{d|the polymer clay dried overnight and finally hardened into shape}}',
       '  {{a|2026.10.26}}  {{d|up the mountain! so many temple cats, so lucky, and the weather was just right}}',
       '  {{a|2026.10.24}}  {{d|new strings on the guitar — the feel is so much better, will buy again}}',
       '  {{a|2026.10.15}}  {{d|preparing my application materials lately — so anxious, but slowly, slowly}}',
