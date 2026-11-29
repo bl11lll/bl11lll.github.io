@@ -21,9 +21,8 @@ window.SITE = {
 
   /* ── 浏览器标签页 / 分享描述 ───────────────────────────────────────── */
   meta: {
-    /* 用户 2026-11-29：浏览器标题定成终端提示符这一串，**中英文一样**。
-       tagline 不再拼进标题（原来 document.title = title + ' — ' + tagline），
-       它仍然用在 index.html 的 og:description 里。 */
+    /* 浏览器标题定成终端提示符这一串，**中英文一样**。
+       tagline 不再拼进标题，它仍然用在 index.html 的 og:description 里。 */
     title:      { en: '~/jiarong % whoami', zh: '~/jiarong % whoami' },
     tagline:    { en: "MCS student. Band keyboardist. Cat's personal assistant.",
                   zh: '数学与计算机系在读 · 乐队键盘手 · 铲屎官' },
@@ -36,7 +35,7 @@ window.SITE = {
     host:   'jiarong@earth — ~ — zsh',
     prompt: '~/site %',
     hint: {
-      /* 用户 2026-11-28：在「动画…」那一句前面加一条 help 提示（EN/ZH 同步） */
+      /* 在「动画…」那一句前面加一条 help 提示（EN/ZH 同步） */
       en: 'Type <b>help</b> for all commands · Type <b>cat README.md</b> for the manual · <b>ls</b> or <b>tree</b> to look around · press any key to skip the intro',
       zh: '输入 <b>help</b> 查看所有可用指令 · 输入 <b>cat README.md</b> 看使用说明 · 想看有什么？输入 <b>ls</b> 或 <b>tree</b> 探探路 · 动画按任意键可跳过'
     }
@@ -165,15 +164,9 @@ window.SITE = {
   /* ── 命令 ─────────────────────────────────────────────────────────── */
   /* ── 读我：使用说明 + 内容简介 ─────────────────────────────────── */
   readme: {
-    /* 第 78 轮（用户 2026-11-28 浏览器批注）改版：
-       ① 命令列表恢复成第 74 轮的「一张清单」结构（不分「指令 / 关于我」）
-       ② cd 单独一个区域，gallery 举例合并成 cd /path/to/dir
-          —— cd ../.. / cd ~ / cd /gallery 三行按用户要求从 README 去掉
-             （**功能保留在 app.js 里**，只是不在这儿写出来）
-       ③ 所有灰色批注不再用 # 开头
-       ④ TAB 补全怎么用：从「候选不止一个时」那行起整段去掉
-       ⑤ 「TREE 怎么用」整段去掉
-       ⑥ tree 的说明改成「打印当前路径的整棵目录树」 */
+    /* 这里只写最常用的几件事：命令清单、cd 怎么用、探索指南、快捷键。
+       cd 的几种写法、TAB 补全的细节、TREE 的用法都不在这儿展开 ——
+       功能都在 app.js 里，只是文档里省了。 */
     en: [
       '  {{g|----- README.md -----}}',
       '',
@@ -193,8 +186,8 @@ window.SITE = {
       '',
       '  {{a|HOW TO USE cd}}',
       '    {{c|cd /path/to/dir}}      change folder',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28：批注①「cd ../.. 和 cd ~ 不要写出来」、
-         批注③「cd /gallery 去掉」）—— 按「下线不删」保留，取消注释即可恢复
+      /* ↓↓↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery
+         —— 按「下线不删」保留，取消注释即可恢复
          '    {{c|cd ../..}}            two levels up',
          '    {{c|cd /gallery}}         from the root, no matter where you are',
          '    {{c|cd ~}}                back to ~/site', */
@@ -216,7 +209,7 @@ window.SITE = {
       '  {{a|TAB COMPLETION IN 30 SECONDS}}',
       '    type {{c|cat ga}} then press {{c|Tab}} → {{c|cat gallery/}} (the trailing slash means: folder)',
       '    press it again and you are one level deeper: {{c|cat gallery/game/}}',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28 批注⑤：「从候选不止一个时开始
+      /* ↓↓↓ 已下线的原文：从「候选不止一个时开始
          tab 这一部分的末尾都去掉」）—— 按「下线不删」保留，取消注释即可恢复
          '    when several candidates match, they are all listed - press {{c|Esc}} to cancel',
          '    {{c|cat}} completes files and folders; {{c|tree}}, {{c|cd}} and {{c|ls}} complete folders only',
@@ -226,7 +219,7 @@ window.SITE = {
       '    after {{c|cd gallery}}, completion follows where you are: {{c|cat ba}} → {{c|cat balatro.txt}}',
       '',
       '  {{a|MOBILE}}',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28 批注⑥：「tree 怎么用这一段也全部去掉」）
+      /* ↓↓↓ 已下线的原文：「tree 怎么用这一段也全部去掉」
          —— 按「下线不删」保留，取消注释即可恢复
          '  {{a|HOW TO USE TREE}}',
          '    {{c|tree}}                 the whole directory tree',
@@ -260,8 +253,8 @@ window.SITE = {
       '',
       '  {{a|cd 怎么用}}',
       '    {{c|cd /path/to/dir}}      进入指定目录',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28：批注①「cd ../.. 和 cd ~ 不要写出来」、
-         批注③「cd /gallery 去掉」）—— 按「下线不删」保留，取消注释即可恢复
+      /* ↓↓↓ 已下线的原文：cd ../.. / cd ~ / cd /gallery
+         —— 按「下线不删」保留，取消注释即可恢复
          '    {{c|cd ../..}}            往上两层',
          '    {{c|cd /gallery}}         不管在哪，都从根目录算',
          '    {{c|cd ~}}                回到 ~/site', */
@@ -283,7 +276,7 @@ window.SITE = {
       '  {{a|TAB 补全怎么用}}',
       '    敲 {{c|cat ga}} 按 {{c|Tab}} → {{c|cat gallery/}}（末尾斜杠 = 这是个文件夹）',
       '    再按一次就进到这一层：{{c|cat gallery/game/}}',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28 批注⑤）—— 按「下线不删」保留
+      /* ↓↓↓ 已下线的原文 —— 按「下线不删」保留
          '    候选不止一个时会把候选都列出来，按 {{c|Esc}} 取消',
          '    {{c|cat}} 补文件和文件夹；{{c|tree}}、{{c|cd}}、{{c|ls}} 只补文件夹',
          '    其他命令（{{c|about}}、{{c|hobbies}}…）不接受参数，按 {{c|Tab}} 只会提示一句',
@@ -292,7 +285,7 @@ window.SITE = {
       '    {{c|cd gallery}} 之后，补全跟着当前目录走：{{c|cat ba}} → {{c|cat balatro.txt}}',
       '',
       '  {{a|移动端适配}}',
-      /* ↓↓↓ 已下线的原文（用户 2026-11-28 批注⑥）—— 按「下线不删」保留
+      /* ↓↓↓ 已下线的原文 —— 按「下线不删」保留
          '  {{a|TREE 怎么用}}',
          '    {{c|tree}}                 整棵目录树',
          '    {{c|tree gallery}}         只看 gallery/ 这一层',
@@ -607,7 +600,7 @@ window.SITE = {
   },
 
   catmap: {
-    /* 中文输入别名已于 2026-11-27 全部停用（用户：「用英文的」）。
+    /* 中文输入别名已全部停用。
        下面带 /* 的行是停用项的原文，取消注释即可恢复。 */
     'README.md':     'readme',
     /* '使用说明.md':    'readme', */
@@ -748,7 +741,7 @@ window.SITE = {
   pwd: {
     /* 两行的描述列必须起始于同一列：
        `/home/bed/jiarong` = 17 字符 + 3 空格 = 20
-       `/dream/jiarong`   = 14 字符 + 6 空格 = 20  ← 原来是 7 空格，右移了 8.4px */
+       `/dream/jiarong`   = 14 字符 + 6 空格 = 20  ← 用 7 空格会右移 8.4px */
     en: [
       '  {{c|/home/bed/jiarong}}   {{d|on earth/china}}',
       '  {{c|/dream/jiarong}}      {{d|sometimes, in dream}}'

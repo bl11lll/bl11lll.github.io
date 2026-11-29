@@ -209,14 +209,14 @@ body::before{
   content:counter(line);
   display:inline-block;
   width:4ch;                 /* 行号列固定 4 位宽：9999 以内都排得下 */
-  white-space:nowrap;        /* 数字再多也不折行（用户 2026-11-29：1000 行后行号断成两行）*/
+  white-space:nowrap;        /* 数字再多也不折行 */
   margin-right:18px;
   text-align:right;
   color:#333F3A;
   user-select:none;
   -webkit-user-select:none;
 }
-/* ascii 画面一律不上色（用户批注③ + ④「不要用彩色」，2026-11-27）：
+/* ascii 画面一律不上色：
    连开机头像也回到终端正文色，.art-accent 这条规则目前**没人用**，
    保留是为了想恢复头像颜色时只要改 app.js 一处。 */
 .ln.art{white-space:pre;overflow:hidden}
@@ -622,6 +622,6 @@ body.paper{
   .sheet .sheet__foot{margin-top:14px}
 }
 
-/* 小字提示（用户 2026-11-28 批注⑩）：{{t|...}} */
+/* 小字提示：{{t|...}} */
 .c-tiny{ font-size:0.78em; opacity:0.6; letter-spacing:0.02em; }
 .c-tiny-c{ font-size:0.78em; color:var(--cyan); letter-spacing:0.02em; }

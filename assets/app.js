@@ -16,7 +16,7 @@
 
   /* 提示符：~/site % / ~/site/gallery %
      窄屏（≤639px，跟 CSS 的移动端断点一致）路径太长时截成 …/life %，
-     免得提示符把输入框挤没了（用户 2026-11-28）。 */
+     免得提示符把输入框挤没了。 */
   var NARROW_MAX = 640;
   function isNarrow(){
     return (window.innerWidth || 9999) <= NARROW_MAX;
@@ -152,8 +152,8 @@
     var lib = window.ASCII_LIB;
     return (lib && lib.items) ? lib.items : [];
   }
-  /* 素材头写 hidden=1 的素材：**不出现在**画廊清单、目录树和 Tab 补全里，
-     但仍然可以直接 cat 打开（用户 2026-11-28：gallery 里不要出现 cat.txt）。*/
+  /* 素材头写 hidden=1 的素材：**完全不出现在**画廊清单、目录树和 Tab 补全里，
+     cat 也打不开（当作不存在）。hobbies 用的是 libFind()，不受影响。*/
   function libVisibleItems(){
     var items = libItems();
     var out = [];
@@ -165,11 +165,11 @@
   }
   function libFind(key){
     if(!key){ return null; }
-    /* 用户 2026-11-28：文件名**一定要带扩展名** —— cat guitar.txt 可以，cat guitar 不行。
+    /* 文件名**一定要带扩展名** —— cat guitar.txt 可以，cat guitar 不行。
        所以这里按原样比对，只认带 .txt 的写法。 */
     var k = String(key).trim();
     if(k.slice(-4) !== '.txt'){ return null; }
-    /* 只认英文路径（用户 2026-11-27：「用英文的」）。
+    /* 只认英文路径。
        支持三种写法：
          cat tomb_raider                  —— 文件名 / id
          cat game/tomb_raider             —— 子目录 + 文件名
@@ -180,7 +180,7 @@
       if(String(it.path || '') === k){ return it; }                      /* gallery/life/guitar.txt */
       if(it.sub && (String(it.sub) + '/' + String(it.file)) === k){ return it; }   /* life/guitar.txt */
       if(String(it.file || '') === k){ return it; }                      /* guitar.txt */
-      /* 中文书名不再当命令（用户 2026-11-27：「用英文的」）；
+      /* 中文书名不再当命令；
          中文书名只用于画廊清单的显示，不影响使用。 */
       /* if(it.title && it.title.zh && String(it.title.zh).toLowerCase() === k){ return it; } */
       if(it.aliases){
@@ -191,8 +191,7 @@
     }
     return null;
   }
-  /* ASCII 素材库的**标题一律英文**（用户 2026-11-27：「也改成英文」），
-     但**注解（讲解）跟着界面语言走**（用户同日反馈：「中文模式下的这个图片讲解还是英文的，要调整」）。
+  /* ASCII 素材库的**标题一律英文**，但**注解（讲解）跟着界面语言走**。
      —— 清单第一列是文件名（英文），图下那行讲解在中文界面显示中文。
      想把标题也改成随语言：把 libTitle() 换回 S.lang === 'zh' 判断即可
      （素材库的中文标题 / 中文注解都还在 assets/ascii.js 里，没删）。 */
@@ -207,7 +206,7 @@
   }
 
   /* 画廊清单：按目录分组（gallery/game、gallery/movie…） */
-  /* 目录顺序按用户给的目录树固定，不是字母序 */
+  /* 目录顺序是固定的，不按字母序 */
   var SUB_ORDER = {
     'photos': ['film', 'shows', 'cat'],
     'gallery': ['game', 'movie', 'life']
@@ -245,7 +244,7 @@
     var rows = [];
     groups.forEach(function(g){
       if(g.sub){ rows.push('  {{c|' + g.sub + '/}}'); }
-      /* 用户 2026-11-28：清单后面的批注都去掉，只留文件名 */
+      /* 清单只列文件名，不带批注 */
       g.items.forEach(function(it){
         rows.push('    {{c|' + it.file + '}}');
       });
@@ -275,7 +274,7 @@
   }
   function galleryArt(it){
     var out = ['  {{g|----- ' + (it.path || ('gallery/' + it.file)) + ' -----}}', ''];
-    /* 宽素材（戴夫 / 星露谷 / 小丑牌）直接显示，不逐字打印（用户批注⑧）*/
+    /* 宽素材（戴夫 / 星露谷 / 小丑牌）直接显示，不逐字打印 */
     out = out.concat(artBlock(it.lines, '    ', { cls: it.wide ? 'artwrap' : '', instant: !!it.wide }));
     out.push('');
     out.push('    ' + '{{d|' + libNote(it) + '}}');
@@ -284,7 +283,7 @@
     return out;
   }
   function asciiList(){
-    /* `ascii` 指令已按用户批注①去掉 —— 素材清单改由 `cat gallery` 呈现。
+    /* `ascii` 指令已下线 —— 素材清单改由 `cat gallery` 呈现。
        这段保留只为将来万一要恢复，一行注释即可接回去。 */
     var items = libItems();
     var out = ['  {{g|----- ' + (S.lang === 'zh' ? 'ASCII 素材库' : 'ASCII LIBRARY') + ' -----}}', ''];
@@ -307,7 +306,7 @@
      gallery/
        ├── game/
        │   └── ...
-  目录顺序固定 photos → gallery（跟用户给的目录树一致）。 */
+  目录顺序固定 photos → gallery。 */
   function libTreeRows(){
     var items = libVisibleItems();
     var roots = {}, rootOrder = [];
@@ -332,8 +331,7 @@
     var rows = [];
     rootOrder.forEach(function(r, ri){
       /* 素材树后面还跟着 notes.md（content.js 的 tree 区块），
-         所以这里的根目录**都不是最后一项** —— 竖线要一直连到 notes.md。
-         （用户 2026-11-28 批注：gallery 左边的线少了）*/
+         所以这里的根目录**都不是最后一项** —— 竖线要一直连到 notes.md。*/
       var lastRoot = false;
       var g = roots[r];
       /* 这一层往下用的前缀：最后一个用空格，其余用竖线 */
@@ -363,8 +361,7 @@
     });
     return rows;
   }
-  /* tree <dir>：只看某个文件夹（用户 2026-11-28 问「能不能进子文件夹」）*/
-  /* tree <dir> 的渲染：列出某个文件夹下面的子文件夹和文件 */
+  /* treeRowsIn(dir)：列出某个文件夹下面的子文件夹和文件 */
   function treeRowsIn(dir){
     dir = normDir(dir);
     /* 隐藏素材不出现在树里（和 ls / Tab 一致） */
@@ -372,8 +369,7 @@
       var p = String(it.path || '');
       return p.indexOf(dir + '/') === 0;
     });
-    /* tree 的参数应该是**文件夹**；给了一个文件就直说，别装成「空文件夹」
-       （用户 2026-11-28 批注）*/
+    /* tree 的参数应该是**文件夹**；给了一个文件就直说，别装成「空文件夹」*/
     var isFile = false;
     var all = libItems();
     for(var fi = 0; fi < all.length; fi++){
@@ -429,12 +425,12 @@
     return out;
   }
   function treeLines(dir){
-    /* 第 78 轮（用户 2026-11-28 批注⑥）：tree 只看**当前路径** ——
-       打印**当前文件夹**下面那整棵目录树（不是从根目录开始）。
-       `tree <dir>`（看某个指定文件夹）这个功能按用户要求下线，
+    /* tree 只看**当前路径** —— 打印**当前文件夹**下面那整棵目录树
+       （不是从根目录开始）。
+       `tree <dir>`（看某个指定文件夹）这个功能已下线，
        原文保留在下面，取消注释即可恢复。 */
     dir = (dir || '').trim();
-    /* ↓↓↓ 已下线的旧功能：`tree <dir>` —— 按用户要求注释掉，不删
+    /* ↓↓↓ 已下线的旧功能：`tree <dir>` —— 注释掉，不删
     if(dir){
       var oldTarget = absPath(dir);
       if(fsFileAt(oldTarget)){
@@ -459,11 +455,10 @@
 
   /* ── 打印引擎 ────────────────────────────────────────────────────── */
   var fast = false;
-  /* 「进入界面」的记忆：开机动画**只在进入界面时播一次**。
-     之后切换语言**一律不再重播**（用户 2026-11-28：「进入界面默认英文，播放完动画才可以
-     切换中文，从这一次切换开始就不要再重播动画了」）。
-     刷新页面 = 一次新的进入 → 又会播（与第 37 轮定的规则一致）。
-     必须是内存变量 —— 用 localStorage 的话刷新就不播了，跟需求相反。 */
+  /* 「进入界面」的记忆：开机动画**只在进入界面时播一次**，
+     之后切换语言**一律不再重播**。
+     刷新页面 = 一次新的进入 → 又会播。
+     必须是内存变量 —— 用 localStorage 的话刷新就不播了，跟「每次进入只播一次」相反。 */
   var introPlayed = false;
   var booting = false;      /* 正在跑开机动画 */
   var bootSkip = false;     /* 用户在开机动画里按了键 → 本次跳过 */
@@ -570,11 +565,9 @@
     box.className = 'artbox' + (g.cls ? ' ' + g.cls : '');
     contentEl.appendChild(box);
     scrollBottom();
-    /* 打印速度按**这张图有多大**来定（用户 2026-11-29）：
-       原来不管大小都是每字 3ms，大图就拖很久（tree 3.1s / guitar 2.3s）。
-       现在：
-         · 总字符 <= 500（小图）→ 原速，每字 3ms，快慢无所谓
-         · 总字符 >  500（大图）→ 一次多吐几个字，整张压到 ~900ms 以内
+    /* 打印速度按**这张图有多大**来定：
+         · 总字符 <= 500（小图）→ 原速，每字 3ms
+         · 总字符 >  500（大图）→ 一次多吐几个字，整张压到 ~600ms 以内
        宽图（w > 56）走 instant 瞬显分支，不受影响。 */
     var artLines = g.lines || [];
     var indentLen = (g.indent || '').length;
@@ -671,7 +664,7 @@
     return out;
   }
 
-  /* 第 65 轮起 ls/cd/cat 走 fsBuild() 的真文件系统，这几个旧函数没人调用了。
+  /* ls/cd/cat 现在走 fsBuild() 的真文件系统，这几个旧函数没人调用了。
      按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
   function lsLines(){ return L('files'); }
 
@@ -802,10 +795,10 @@
      catmap 的键跟 ls / 目录树里显示的大小写保持一致（比如 README.md），
      所以手敲 `cat readme.md`、`cat README.md`、`cat ReadMe.md` 都能开。
 
-     第 65 轮起 cat 走 fsBuild() 的真文件系统，这个函数没人调用了 ——
+     cat 走 fsBuild() 的真文件系统，这个函数没人调用了 ——
      按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
   function catmapLookup(name){
-    /* 用户 2026-11-28：文件查找**区分大小写**（README.md 就是 README.md），
+    /* 文件查找**区分大小写**（README.md 就是 README.md），
        也不再允许少打扩展名（cat readme 不再等于 cat README.md）。 */
     var k = String(name).trim();
     if(S.catmap[k]){ return S.catmap[k]; }
@@ -857,9 +850,8 @@
         }
       }
     }
-    /* 用户 2026-11-29：隐藏素材（hidden=1）**彻底 cat 不出来**。
-       之前 cat gallery/cat.txt 还能直接打开，跟「gallery 里没有这个文件」的设定冲突；
-       现在隐藏素材一律当作不存在（No such file or directory）。
+    /* 隐藏素材（hidden=1）**彻底 cat 不出来** —— 一律当作不存在
+       （No such file or directory）。
        注意：hobbies 命令内部用 libFind() 直接取素材画图，不走这里 —— 猫还在。 */
     if(f && f.hidden){ f = null; }
     if(!f){
@@ -891,7 +883,7 @@
        旧的诗意两行（/home/bed/jiarong…）留在 content.js 的 pwd 块里，
        需要时把下面这行取消注释即可恢复。 */
     var arg = (args || []).join(' ').trim();
-    /* 彩蛋：pwd jiarong —— 显示"地球"那条信息（用户 2026-11-28） */
+    /* 彩蛋：pwd jiarong —— 显示"地球"那条信息 */
     if(arg === 'jiarong'){ return L('pwd'); }
     if(arg){
       return ['  ' + (S.lang === 'zh'
@@ -910,8 +902,8 @@
       lines: lines,
       indent: indent || '',
       cls: opt.cls || '',
-      accent: !!opt.accent,     /* 只给开机头像上强调色（用户批注③的例外）*/
-      instant: !!opt.instant    /* 大素材直接显示，不逐字打印（用户批注⑧）*/
+      accent: !!opt.accent,     /* 只给开机头像上强调色 */
+      instant: !!opt.instant    /* 大素材直接显示，不逐字打印 */
     } }];
   }
 
@@ -1000,14 +992,14 @@
     help:    function(){ return helpLines(); },
     about:   function(){ return cmdText('about'); },
     // cv:      function(){ return renderCvDoc(); },   /* 简历相关暂时不展示 */
-    /* work 命令已下线（2026-11-26 用户要求）：需要时取消注释即可恢复 */
+    /* work 命令已下线：需要时取消注释即可恢复 */
     // work:    function(){ return cmdText('work'); },
     hobbies: function(){
       var zh = (S.lang === 'zh');
       var out = cmdText('hobbies');
       out.push('  ' + (zh ? '{{d|↓ 两张随手画的}}' : '{{d|↓ two quick sketches}}'));
       out.push('');
-      /* 用户 2026-11-28：hobbies 要这两张图（游泳 + 猫）；
+      /* hobbies 要这两张图（游泳 + 猫）；
          cat.txt 虽然从画廊里隐藏了，hobbies 照样画。 */
       ['swimcat.txt', 'cat.txt'].forEach(function(k){
         var gi = libFind(k);
@@ -1016,10 +1008,9 @@
         out.push('    ' + '{{d|' + libNote(gi) + '}}');
         out.push('');
       });
-      /* 用户 2026-11-29：原来这里指向 gallery/cat.txt —— 那是个**隐藏素材**
-         （不出现在 ls gallery / tree / Tab 补全里，只能直接 cat 才看得到），
-         引导文案指向一个「看不见的文件」不合适。
-         改成指向**公开**的猫素材 photos/cat/box.txt，ls photos 就能找到。 */
+      /* 这里指向**公开**的猫素材 photos/cat/box.txt，ls photos 就能找到。
+         （原来指向 gallery/cat.txt —— 那是个隐藏素材，引导文案指向一个
+         「看不见的文件」不合适。） */
       out.push('  ' + (zh
         ? '{{d|不知道看啥？}} {{c|ls gallery}} {{d|看看画册的分类，或者}} {{c|cat photos/cat/box.txt}} {{d|直接看猫。}}'
         : '{{d|Not sure what to open?}} {{c|ls gallery}} {{d|for the folders, or}} {{c|cat photos/cat/box.txt}} {{d|for the cat.}}'));
@@ -1088,7 +1079,7 @@
   var chain = Promise.resolve();
   var cmdLog = [];
 
-  /* ── 打印中禁止切换语言（2026-11-27 用户要求）─────────────────────
+  /* ── 打印中禁止切换语言 ─────────────────────
      打字动画播到一半换语言，正在打的行和重绘的行会串在一起（内容错乱）。
      所以只要还有输出在排队（pending > 0），就把 EN / 中 两个按钮锁掉，
      打完再放开。 */
@@ -1131,9 +1122,8 @@
     var isCat = (name === 'cat');
     if(!isCat){ logCmd(name); }
     return Promise.resolve(fn(args)).then(function(out){
-      /* cat 的日志按**结果**记（用户 2026-11-29）：
-         之前是执行前无条件记「ok 读取文件 X」，文件不存在也照样记 ok，误导。
-         现在跑完再记：失败记 warn，成功才记 ok。 */
+      /* cat 的日志按**结果**记：跑完再记，失败记 warn，成功才记 ok。
+         （之前是执行前无条件记「ok 读取文件 X」，文件不存在也照样记 ok，误导。） */
       if(isCat){
         var body = (out || []).join('\n');
         var failed = /No such file or directory|Is a directory|command not found/.test(body);
@@ -1160,13 +1150,13 @@
   /* Tab 补全池（第二个词起）：catmap 的全部键 + 素材库里的每一张
      —— id、文件名、`gallery/<文件>`、别名，让新素材不用改 catmap 也能补全。
 
-     第 65 轮起 Tab 直接走 fsBuild() 的目录树，这个池子没人调用了 ——
+     Tab 直接走 fsBuild() 的目录树，这个池子没人调用了 ——
      按「下线不删」的约定保留原文，需要时取消注释即可恢复。 */
   function catPool(){
     var pool = Object.keys(S.catmap).slice();
     function push(x){ if(x && pool.indexOf(x) < 0){ pool.push(x); } }
     libItems().forEach(function(it){
-      /* 只收**带扩展名**的写法（用户 2026-11-28：不要 cat file 等价于 cat file.txt） */
+      /* 只收**带扩展名**的写法：cat file 不等于 cat file.txt */
       if(it.path){ push(it.path); }        /* gallery/game/tomb_raider.txt */
       if(it.file){ push(it.file); }        /* tomb_raider.txt */
     });
@@ -1177,10 +1167,8 @@
      'path' = 目录 + 文件都补（cat）
      'dir'  = 只补文件夹（tree、cd、ls）
      'arg'  = 接参数但不补路径（pwd jiarong）
-     不在表里 = 不接受参数，按 Tab 只给一句提示
-     （用户 2026-11-28 批注）
-     —— 这一套是第 71 轮之前（= bak-r66）的逻辑，用户 2026-11-28 要求恢复。 */
-  /* 第 78 轮：tree 不再接受参数（只打当前路径），所以从表里去掉 ——
+     不在表里 = 不接受参数，按 Tab 只给一句提示 */
+  /* tree 不再接受参数（只打当前路径），所以从表里去掉 ——
      按 Tab 会走「不接受参数」那一支。 */
   var ARG_KIND = { cat:'path', cd:'dir', ls:'dir', pwd:'arg' };
   function complete(){
@@ -1188,9 +1176,9 @@
     var parts = v.split(/\s+/);
     var isFirst = parts.length === 1;
     var typed = parts[parts.length-1];
-    /* 补全**区分大小写**（用户 2026-11-28）：cat R 只补 README.md，
-       cat r 才是 recital.txt。命令名全是小写，命令补全仍不区分大小写。
-       文件/目录**只补当前这一层**（用户 2026-11-28）：cat ga → cat gallery/ */
+    /* 补全**区分大小写**：cat R 只补 README.md，cat r 才是 recital.txt。
+       命令名全是小写，命令补全仍不区分大小写。
+       文件/目录**只补当前这一层**：cat ga → cat gallery/ */
     var matches = [];
     if(isFirst){
       matches = COMMAND_NAMES.filter(function(c){
@@ -1204,8 +1192,7 @@
         return;
       }
       if(kind !== 'path' && kind !== 'dir'){
-        /* 这个命令**不接受参数**：按 Tab 不乱补，给一句提示就好
-           （用户 2026-11-28：「其他的 command 按了 tab 应该怎么办」）*/
+        /* 这个命令**不接受参数**：按 Tab 不乱补，给一句提示就好 */
         enqueue(function(){
           return printLines(['  ' + (S.lang === 'zh'
             ? '{{d|' + cmdName + ' 不接受参数，直接回车就行。}}'
@@ -1223,7 +1210,7 @@
       if(node){
         var cands = [];
         /* tree / cd / ls 的参数是**目录**，所以只补文件夹；
-           cat 的参数是文件，目录和文件都补。（用户 2026-11-28）*/
+           cat 的参数是文件，目录和文件都补。*/
         var onlyDirs = (kind === 'dir');
         node.dirs.forEach(function(s){ cands.push(base + s + '/'); });
         if(!onlyDirs){
@@ -1311,7 +1298,7 @@
     if(!node){ return null; }
     return { dirs: node.dirs.slice(), files: node.files.slice() };
   }
-  /* cat <目录>/ ：只列这一层，不往下展开（用户 2026-11-28）*/
+  /* cat <目录>/ ：只列这一层，不往下展开 */
   function dirListing(dir){
     var d = normDir(dir);
     var ch = dirChildren(d);
@@ -1325,7 +1312,7 @@
     ch.files.forEach(function(f){ items.push(f); });
     return packLines(items);
   }
-  /* 一行式排版：像 ls 那样，四个空格分隔，放不下就换行（用户 2026-11-28）*/
+  /* 一行式排版：像 ls 那样，四个空格分隔，放不下就换行 */
   function packLines(items, W){
     W = W || 60;
     var out = [], line = '';
@@ -1343,7 +1330,7 @@
   }
   /* ── 光标 ────────────────────────────────────────────────────────── */
   function syncCursor(){
-    /* 只量「光标前面的那一段」——原来量的是整串输入，所以方向键移动时方块永远停在末尾 */
+    /* 只量「光标前面的那一段」，量整串输入的话方向键移动时方块会一直停在末尾 */
     var v = inputEl.value;
     var pos = inputEl.selectionStart;
     if(pos == null || pos < 0){ pos = v.length; }
@@ -1402,14 +1389,14 @@
   /* Tab 的**兜底拦截**（document 捕获阶段）：
      input 自己的 keydown 里已经处理了 Tab，但万一那里的 handler 因为
      任何原因没跑到，浏览器的默认行为会把焦点移到下面的快捷按钮上
-     （用户 2026-11-28 反馈过：按 Tab 焦点跳到 about 按钮）。
+     （按 Tab 焦点会跳到 about 按钮）。
      这里在捕获阶段先拦一道：只要 Tab 落在终端输入框上，就 preventDefault，
      焦点绝不离开输入框。 */
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Tab'){ return; }
     if(e.isComposing){ return; }               /* 输入法组字中不插手 */
     /* Tab 在这个站里**永远**是「补全」，不是焦点遍历。
-       用户 2026-11-28 反馈：鼠标点过按钮后焦点留在按钮上，
+        鼠标点过按钮后焦点会留在按钮上，
        这时按 Tab 会跳到**下一个按钮**（暗色界面里几乎看不出焦点在哪），
        紧接着回车就把那条命令执行了 —— 这就是「误选」。
        所以：
@@ -1507,7 +1494,7 @@
   /* 开机动画分两段：
      ① 「图像部分」= 开机日志 + ASCII 头像
      ② 「打招呼 + 自我介绍」= boot 区块
-     规则（用户 2026-11-28 定）：**动画只在进入界面时播一次**；
+     规则：**动画只在进入界面时播一次**；
      之后切换语言**一律不重播**（内容照旧显示，只是瞬显），视图位置保持不变。
      opt.animate 可以强制指定（true = 播动画，false = 直接显示）。 */
   function boot(opt){
@@ -1526,13 +1513,13 @@
     var chain = Promise.resolve();
     chain = chain.then(function(){
       fast = fastFor(part1);
-      /* 开机日志 —— 第 51 轮去掉过，第 54 轮用户要求还原。 */
+      /* 开机日志 */
       return printLines(L('bootlog'), 10);
     }).then(function(){
       fast = fastFor(part1);
-      /* 开机头像**不上色**（用户 2026-11-27 批注④「不要用彩色」）：
-         所有 ascii 画面一律用终端正文色。想要恢复强调色，
-         把下面 accent: true 的注释取消即可（.ln.art.art-accent 仍在 style.css）。 */
+      /* 开机头像**不上色**：所有 ascii 画面一律用终端正文色。
+         想恢复强调色，把下面 accent: true 的注释取消即可
+         （.ln.art.art-accent 仍在 style.css）。 */
       var av = artBlock(S.ascii.avatar, '    ', { /* accent: true */ });
       return printLines(av, 7);
     }).then(function(){
@@ -1546,7 +1533,7 @@
   }
 
   /* ── 输出日志 ────────────────────────────────────────────────────── */
-  /* 文案由用户 2026-11-28 提供（16 条，中英一一对应，同一序号讲同一件事）。
+  /* 16 条文案，中英一一对应，同一序号讲同一件事。
      级别：info / ok / warn / debug。每 7 秒滚一条，面板最多留 12 行。 */
   var LOG_POOL = {
     en: [
@@ -1639,7 +1626,7 @@
       d.className = 'key';
       var pre = document.createElement('pre');
       pre.textContent = k[0] + '\n' + k[1] + '\n' + k[2];
-      /* 说明如果是好几个词，就一个词一行竖着排（用户 2026-11-28）*/
+      /* 说明如果是好几个词，就一个词一行竖着排 */
       var sp = document.createElement('div');
       sp.className = 'key__desc';
       String(k[3]).split(/\s+/).forEach(function(word){
@@ -1681,8 +1668,8 @@
   /* ── 语言切换 ────────────────────────────────────────────────────── */
   function applyChrome(){
     document.documentElement.lang = (S.lang === 'zh' ? 'zh-CN' : 'en');
-    /* 用户 2026-11-29：浏览器标题就是 meta.title 本身（中英文都是
-       '~/jiarong % whoami'），不再拼 tagline。 */
+    /* 浏览器标题就是 meta.title 本身（中英文都是 '~/jiarong % whoami'），
+       不再拼 tagline。 */
     document.title = L('meta.title');
     var dm = document.querySelector('meta[name="description"]');
     if(dm){ dm.setAttribute('content', L('meta.description')); }
@@ -1709,8 +1696,8 @@
 
     contentEl.innerHTML = '';
     suppressLog = true;
-    /* 切换语言**永远不重播动画**（用户 2026-11-28）：
-       图像部分和打招呼都直接显示，内容照旧，视图位置保持。 */
+    /* 切换语言**永远不重播动画**：图像部分和打招呼都直接显示，
+       内容照旧，视图位置保持。 */
     var c = boot({ animate: false });
     c = c.then(function(){ fast = true; });    /* 历史命令瞬显重放 */
     cmdLog.forEach(function(cmd){
@@ -1734,7 +1721,7 @@
     if(isPrinting()){ syncLangBarState(); return; }
     S.lang = lang;
     /* 不再记住语言，也不再改地址栏 —— 「进入界面默认英文」，
-       刷新回来又是英文（用户 2026-11-28）。
+       刷新回来又是英文。
        以前这两行是：try{ localStorage.setItem('jiarong-lang', lang); }catch(e){}  和  syncLangUrl(lang)；
        要恢复「记住上次语言」就取消注释。 */
     applyChrome();
@@ -1761,8 +1748,7 @@
       return m ? m[1] : null;
     }catch(e){ return null; }
   }
-  /* 读完就把地址栏里的 lang 参数去掉 —— 这样刷新回来又是**默认英文**
-     （用户 2026-11-28：「进入界面默认英文」）。
+  /* 读完就把地址栏里的 lang 参数去掉 —— 这样刷新回来又是**默认英文**。
      想让某个链接固定带语言？带 `?lang=zh` 打开一次即可，之后刷新会回到英文。 */
   function cleanLangUrl(){
     try{
@@ -1853,7 +1839,7 @@
   }
 
   /* ── 启动 ────────────────────────────────────────────────────────── */
-  /* 语言：**默认英文**（用户 2026-11-28：「进入界面默认英文」）。
+  /* 语言：**默认英文**。
      地址栏上的 ?lang=zh 也能开中文，但**只在这次访问生效** —— 读完就从地址栏去掉，
      所以下次刷新又是默认英文。
      以前这里会用 localStorage 记住上次选的语言，那三行已注释掉，要恢复就取消注释。 */
