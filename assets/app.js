@@ -1930,10 +1930,18 @@
     syncCursor();
     renderSuggest();
   }
+  /* 候选条现在是 footer 里的正常流块，不再浮在输出区上面，
+     所以不需要给 .screen 留高度了。 */
+  function setSuggestPad(on){
+    if(!terminalEl){ return; }
+    if(on){ terminalEl.classList.add('has-suggest'); }
+    else  { terminalEl.classList.remove('has-suggest'); }
+  }
   function hideSuggest(){
     if(!suggestEl){ return; }
     suggestEl.hidden = true;
     suggestEl.innerHTML = '';
+    setSuggestPad(false);
   }
   function renderSuggest(){
     if(!suggestEl){ return; }
@@ -1949,6 +1957,8 @@
     if(!items.length){ hideSuggest(); return; }
     suggestEl.innerHTML = items.join('');
     suggestEl.hidden = false;
+    setSuggestPad(true);
+    scrollBottom();
   }
 
   /* ── 事件绑定 ──────────────────────────────────────────────────── */

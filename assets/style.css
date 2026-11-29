@@ -472,14 +472,15 @@ a.c-link:hover{color:#8FD8FF}
   .mtools__btn:active{color:var(--text);border-color:var(--accent)}
   .mtools__btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
-  /* 补全候选条：浮在输入框正上方 */
+  /* 补全候选条：放在输入框正上方，但不再浮在输出区上面，
+     改成 footer 里的正常流块 —— 终端窗口自动变矮，输出区最后几行不会被盖住 */
   .suggest{
     display:flex;
+    position:static;
     gap:6px;
-    position:absolute;
-    left:0;
-    right:0;
-    bottom:100%;
+    left:auto;
+    right:auto;
+    bottom:auto;
     z-index:40;
     padding:7px 12px;
     background:var(--panel-2);
