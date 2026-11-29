@@ -54,8 +54,8 @@ window.SITE = {
      章节标题 + 一句导语，目录页按这个自动生成。 */
   dossier: {
     title:   { en: 'A Supplementary Report', zh: '一份附加材料报告' },
-    sub:     { en: 'ASCII drawings, life logs, and a terminal you can type into',
-               zh: 'ASCII 画、生活记录，和一个能敲命令的终端' },
+    sub:     { en: 'The project itself, a guide to the terminal, and the interface as it really looks',
+               zh: '这个项目本身、终端使用指南，和界面实景' },
     date:    { en: 'Printed from bl11lll.github.io', zh: '打印自 bl11lll.github.io' },
 
     abstractLabel: { en: 'ABSTRACT', zh: '摘要' },

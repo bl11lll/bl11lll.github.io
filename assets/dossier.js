@@ -561,8 +561,8 @@
     html += '</div>';
     html += '<div class="rcov__note">' +
       (LANG === 'zh'
-        ? '这份材料里的东西都是真的。它由我的个人网站打印而成 —— 一个可以真的敲命令的终端。<br />ASCII 画、生活记录和日志都来自那里。'
-        : 'Everything in this document is real. It was printed from my personal website — a terminal you can actually type into.<br />The ASCII drawings, the logs, and the photos all come from there.') +
+        ? '这份材料里的东西都是真的。它由我的个人网站打印而成 —— 一个可以真的敲命令的终端。<br />项目介绍、ASCII 画和界面截图都来自那里。'
+        : 'Everything in this document is real. It was printed from my personal website — a terminal you can actually type into.<br />The project notes, the ASCII drawings, and the interface shots all come from there.') +
       '</div>';
     html += '</div>';
     return html;
