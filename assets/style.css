@@ -331,10 +331,10 @@ a.c-link:hover{color:#8FD8FF}
 .log{font-size:12.5px;line-height:1.85}
 .log__row{display:flex;gap:10px;white-space:pre-wrap;overflow-wrap:break-word}
 .log__ts{color:#4B5852;flex:0 0 auto}
-.log__lvl{flex:0 0 auto}
+.log__lvl{flex:0 0 auto;min-width:7ch}
 .lv-info{color:var(--cyan)}
 .lv-ok{color:var(--green)}
-.lv-warn{color:var(--amber)}
+.lv-warning{color:var(--amber)}
 .lv-debug{color:var(--dim)}
 .log__msg{color:var(--text)}
 
@@ -575,7 +575,7 @@ a.c-link:hover{color:#8FD8FF}
   .msheet__label code{color:var(--cyan);letter-spacing:0}
   .msheet__grid{
     display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+    grid-template-columns:repeat(auto-fill,minmax(104px,1fr));
     gap:8px;
     flex:1 1 auto;
     min-height:0;
@@ -585,13 +585,13 @@ a.c-link:hover{color:#8FD8FF}
   }
   .msheet__cmd{
     font:inherit;
-    font-size:12.5px;
+    font-size:12px;
     text-align:left;
     display:flex;
     flex-direction:column;
-    gap:3px;
+    gap:2px;
     min-height:44px;
-    padding:9px 10px;
+    padding:8px 9px;
     border:1px solid var(--line);
     border-radius:6px;
     background:#090D0E;
@@ -599,12 +599,13 @@ a.c-link:hover{color:#8FD8FF}
     cursor:pointer;
   }
   .msheet__cmd b{color:var(--accent);font-weight:400}
-  .msheet__cmd span{color:var(--dim);font-size:11px}
+  .msheet__cmd span{color:var(--dim);font-size:10.5px;line-height:1.35}
   .msheet__cmd.is-arg{border-style:dashed}
   .msheet__cmd:active{border-color:var(--accent)}
   .msheet__files{
-    display:flex;
-    flex-direction:column;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+    align-content:start;
     gap:7px;
     flex:1 1 auto;
     min-height:0;
@@ -613,21 +614,23 @@ a.c-link:hover{color:#8FD8FF}
   }
   .msheet__file{
     font:inherit;
-    font-size:12.5px;
+    font-size:12px;
     text-align:left;
     display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:2px;
     min-height:44px;
-    padding:9px 11px;
+    padding:8px 9px;
     border:1px solid var(--line);
     border-radius:6px;
     background:#090D0E;
     color:var(--text);
     cursor:pointer;
+    overflow-wrap:anywhere;
   }
-  .msheet__file span{color:var(--dim);font-size:11px}
+  .msheet__file span{color:var(--dim);font-size:10.5px;line-height:1.35}
   .msheet__file:active{border-color:var(--accent)}
   .msheet__empty{color:var(--dim);font-size:12px;padding:6px 0}
 }

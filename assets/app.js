@@ -1116,19 +1116,19 @@
     var args = parts.slice(1);
     var fn = COMMANDS[name];
     if(!fn){
-      logEvent('warn', (S.lang === 'zh' ? '命令未找到：' : 'command not found: ') + parts[0]);
+      logEvent('warning', (S.lang === 'zh' ? '命令未找到：' : 'command not found: ') + parts[0]);
       return printLines(L('notfound').map(function(s){ return s.replace('%CMD%', parts[0]); }), 2);
     }
     var isCat = (name === 'cat');
     if(!isCat){ logCmd(name); }
     return Promise.resolve(fn(args)).then(function(out){
-      /* cat 的日志按**结果**记：跑完再记，失败记 warn，成功才记 ok。
+      /* cat 的日志按**结果**记：跑完再记，失败记 warning，成功才记 ok。
          （之前是执行前无条件记「ok 读取文件 X」，文件不存在也照样记 ok，误导。） */
       if(isCat){
         var body = (out || []).join('\n');
         var failed = /No such file or directory|Is a directory|command not found/.test(body);
         var what = (args.join(' ') || '?');
-        logEvent(failed ? 'warn' : 'ok', failed
+        logEvent(failed ? 'warning' : 'ok', failed
           ? ((S.lang === 'zh' ? '读取失败 ' : 'read failed ') + what)
           : ((S.lang === 'zh' ? '读取文件 ' : 'read file ') + what));
       }
@@ -1534,13 +1534,13 @@
 
   /* ── 输出日志 ────────────────────────────────────────────────────── */
   /* 16 条文案，中英一一对应，同一序号讲同一件事。
-     级别：info / ok / warn / debug。每 7 秒滚一条，面板最多留 12 行。 */
+     级别：info / ok / warning / debug。每 7 秒滚一条，面板最多留 12 行。 */
   var LOG_POOL = {
     en: [
       ['info','cv.txt loaded'],
       ['ok','band setlist synced'],
       ['info','scrolling through graduate programs'],
-      ['warn','Canon jumped onto the keyboard, latency +40ms'],
+      ['warning','Canon jumped onto the keyboard, latency +40ms'],
       ['debug','deworming Canon - call that a debug'],
       ['info','the practice room light is still on'],
       ['ok','tab completer online'],
@@ -1549,7 +1549,7 @@
       ['info','notes.md got a little longer'],
       ['ok','core logic refactored, edge cases pass'],
       ['info','Fomapan 200 developed, scanning...'],
-      ['warn','out of tune since the new strings'],
+      ['warning','out of tune since the new strings'],
       ['debug','tried to prove “life is almost everywhere a trap” — failed'],
       ['info','reloading the Blender render queue'],
       ['info','compiling the dinner for tonight']
@@ -1558,7 +1558,7 @@
       ['info','已加载 cv.txt'],
       ['ok','乐队歌单已同步'],
       ['info','正在翻研究生项目列表'],
-      ['warn','佳能跳上了键盘，响应延迟 +40ms'],
+      ['warning','佳能跳上了键盘，响应延迟 +40ms'],
       ['debug','给佳能驱虫，也算是debug吧'],
       ['info','琴房的灯还亮着'],
       ['ok','tab 补全器在线'],
@@ -1567,7 +1567,7 @@
       ['info','notes.md 又长了一点'],
       ['ok','底层逻辑重构完毕，边界情况测试通过'],
       ['info','Fomapan 200 冲洗完成，扫描中...'],
-      ['warn','新弦换上后音不准'],
+      ['warning','新弦换上后音不准'],
       ['debug','试图用数学证明“生活几乎处处有陷阱”，未果'],
       ['info','重新加载 Blender 渲染队列'],
       ['info','正在编译今天的晚饭']
@@ -1601,7 +1601,7 @@
   function renderLog(){
     logEl.innerHTML = '';
     var pool = LOG_POOL[S.lang] || LOG_POOL.en;
-    ['info','ok','info','warn','debug','info'].forEach(function(lv, i){
+    ['info','ok','info','warning','debug','info'].forEach(function(lv, i){
       var item = pool[(logIdx + i) % pool.length];
       pushLog(item[0], item[1]);
     });
@@ -1923,7 +1923,7 @@
     if(!items.length){
       items.push('<div class="msheet__empty">' + esc(M('empty')) + '</div>');
     }
-    h.push('<div class="mmsheet__files">' + items.join('') + '</div>');
+    h.push('<div class="msheet__files">' + items.join('') + '</div>');
     h.push('</div>');
     return h.join('');
   }
@@ -1933,7 +1933,7 @@
     if(!history.length){
       h.push('<div class="msheet__empty">' + esc(M('empty')) + '</div>');
     } else {
-      h.push('<div class="mmsheet__files">');
+      h.push('<div class="msheet__files">');
       history.slice(-20).reverse().forEach(function(c){
         h.push('<button type="button" class="msheet__file" data-fill="' +
                encodeURIComponent(c) + '">' + esc(c) + '</button>');
