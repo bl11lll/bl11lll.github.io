@@ -241,7 +241,7 @@ window.SITE = {
       '    {{c|help}}                 view all commands',
       '    {{c|about}}                about me',
       '    {{c|hobbies}}              daily hobbies',
-      '    {{c|exp}}                  things I have done',
+      '    {{c|exp}}                  experiences',
       '    {{c|contact}}              how to reach me',
       '    {{c|whoami}}               one-line self intro',
       '    {{c|now}}                  what I am up to',
@@ -313,7 +313,7 @@ window.SITE = {
       '    {{c|help}}                 查看所有命令',
       '    {{c|about}}                关于我',
       '    {{c|hobbies}}              日常爱好',
-      '    {{c|exp}}                  我做过的事',
+      '    {{c|exp}}                  实习和活动经历',
       '    {{c|contact}}              怎么找到我',
       '    {{c|whoami}}               一句话自我介绍',
       '    {{c|now}}                  最近在干嘛',
@@ -419,9 +419,9 @@ window.SITE = {
 //     },
 
     exp: {
-      desc: { en: 'things I have done', zh: '我做过的事' },
+      desc: { en: 'experiences', zh: '实习和活动经历' },
       en: [
-        '  {{g|----- THINGS I DID -----}}',
+        '  {{g|----- EXPERIENCES -----}}',
         '',
         '  {{a|[01]}} {{g|Data Analysis Intern}} — {{c|Jiangsu Fengzhong Intelligent Equipment}}',
         '       {{d|2025.07 - 2025.08}}',
@@ -435,7 +435,7 @@ window.SITE = {
         '  {{d|Details on any of these:}} {{c|contact}}'
       ],
       zh: [
-        '  {{g|----- 我做过……-----}}',
+        '  {{g|----- 实习和活动经历 -----}}',
         '',
         '  {{a|[01]}} {{g|数据分析实习生}} —— {{c|江苏峰众智能设备}}',
         '       {{d|2025.07 - 2025.08}}',
@@ -552,7 +552,6 @@ window.SITE = {
         '  {{c|.}}',
 //        '  ├── {{c|stage/}}',
         '  ├── {{c|README.md}}',
-        '  ├── {{c|exp.md}}',
 //        '  ├── {{c|made/}}',
         '{{lib|tree}}',
         '  └── {{c|notes.md}}'
@@ -563,7 +562,6 @@ window.SITE = {
         '  {{c|.}}',
 //        '  ├── {{c|stage/}}',
         '  ├── {{c|README.md}}',
-        '  ├── {{c|exp.md}}',
 //        '  ├── {{c|made/}}',
         '{{lib|tree}}',
         '  └── {{c|notes.md}}'
@@ -651,9 +649,8 @@ window.SITE = {
   /* ── 文件系统（ls / cat） ─────────────────────────────────────────── */
   files: {
     en: [
-      '  total 5',
+      '  total 4',
       '  -rw-r--r--   README.md         4.6K',
-      '  -rw-r--r--   exp.md            1.1K',
 //       '  drwxr-xr-x   stage/',
 //       '  drwxr-xr-x   made/',
       '  drwxr-xr-x   photos/',
@@ -664,9 +661,8 @@ window.SITE = {
       ''
     ],
     zh: [
-      '  total 5',
+      '  total 4',
       '  -rw-r--r--   README.md         4.6K',
-      '  -rw-r--r--   exp.md            1.1K',
 //       '  drwxr-xr-x   stage/',
 //       '  drwxr-xr-x   made/',
       '  drwxr-xr-x   photos/',
@@ -686,9 +682,8 @@ window.SITE = {
     /* 'resume.md':     'cv',   简历相关暂时不展示 */
     /* '简历.md':   'cv',   简历相关暂时不展示 */
     /* 'cv':        'cv',   简历相关暂时不展示 */
-    /* exp 命令的入口 */
-    'exp.md':    'exp',
-    'exp':       'exp',
+    /* exp 只是命令，没有对应的文件。旧的 stage.md / stage / 台上 别名保留在注释里，
+       想让 cat stage.md 也能打开时取消注释即可 */
     /* 'stage.md':  'exp', */
     /* 'stage':     'exp', */
     /* '台上':       'exp', */

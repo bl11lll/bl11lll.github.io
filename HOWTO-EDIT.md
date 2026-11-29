@@ -287,10 +287,10 @@ interface shows the Chinese caption (`一把葫芦形状的吉他，走音比准
 `libNote()` / `libTitle()` in `app.js` decide this; the Chinese title and note
 of every piece are still in `assets/ascii.js` (`title.zh` / `note.zh`).
 
-`exp` (the old `work`) is **live again** — the command shows the three things
-I have done so far: a data analysis internship, a mathematics teaching job,
-and two years in a band. `cat exp.md` opens the same text as a file, and
-`exp.md` shows up in `ls` and `tree`.
+`exp` (the old `work`) is **live again** — it shows the three experiences so
+far: a data analysis internship, a mathematics teaching job, and two years in
+a band. It is a **command only** — there is no `exp.md` file behind it, so it
+does not show up in `ls` / `tree` and `cat exp.md` does not work. Run `exp`.
 
 The richer `cvDoc` block (structured résumé data with ON STAGE / PROGRAMMING /
 SOFTWARE sections) is still commented out — that one is résumé material, which
@@ -298,13 +298,15 @@ is deliberately not published on the site.
 
 ### Taking `exp` back down
 
-Three places, all one-line changes — just re-add the leading `//`:
+Two places, all one-line changes — just re-add the leading `//`:
 
 | # | File | What to comment out |
 |---|---|---|
 | 1 | `assets/content.js` | the whole `commands.exp` block |
-| 2 | `assets/content.js` | `catmap`: `'exp.md'` / `'exp'`, and the `files` / `tree` rows |
-| 3 | `assets/app.js` | `COMMANDS.exp`, the `CMDLOG.exp` row, and `'exp.md'` in the two root-file lists |
+| 2 | `assets/app.js` | `COMMANDS.exp` and the `CMDLOG.exp` row |
+
+Also drop `'exp'` from `helpLines()`'s order array in `app.js`, and the `exp`
+row from the command list in `readme` (`assets/content.js`).
 
 Then bump `?v=N` in `index.html` and `cv.html` and redeploy.
 

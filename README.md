@@ -75,7 +75,7 @@
 |---|---|
 | `about` | 我是谁：专业、学校、常住城市、性格 |
 | `hobbies` | 爱好九条：键盘、吉他、画画、手工、摄影、运动、游戏、影视、还有猫 |
-| `exp` | 我做过的事：数据分析实习、数学培训讲师、乐队成员 |
+| `exp` | 实习和活动经历：数据分析实习、数学培训讲师、乐队成员 |
 | `contact` | 联系方式：邮箱、坐标、B 站 |
 | `whoami` | 一行版自我介绍 |
 | `now` | 最近在干嘛：申请、学业、填坑、在弹什么 |
@@ -90,7 +90,6 @@
 ```
 .
 ├── README.md      ← 你正在看的这份「读我」
-├── exp.md         ← 我做过的事（`exp` 命令的内容）
 ├── photos/        ← 照片目录：演出 / 猫片 / 胶卷 / 汕头
 ├── gallery/       ← ASCII 画廊（素材自动生成，见下）
 └── notes.md       ← 手帐，最近的日记
@@ -100,7 +99,7 @@
 路径都相对当前目录解析。
 
 ```
-ls                  →  gallery/   photos/   README.md   exp.md   notes.md
+ls                  →  gallery/   photos/   README.md   notes.md
 cd gallery          →  提示符变成 ~/site/gallery %
 ls                  →  game/      life/      movie/
 cd life             →  提示符变成 ~/site/gallery/life %

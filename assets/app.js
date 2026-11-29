@@ -670,7 +670,7 @@
       }
     });
     var root = ensure('');
-    ['README.md','notes.md','exp.md'].forEach(function(f){
+    ['README.md','notes.md'].forEach(function(f){
       var exists = false;
       for(var i = 0; i < root.files.length; i++){
         if(root.files[i].name === f){ exists = true; break; }
@@ -813,10 +813,9 @@
       var out = L('catmissing').map(function(s){ return s.replace('%FILE%', name); });
       return out;
     }
-    /* README.md / notes.md / exp.md 走 content.js 的文案块 */
+    /* README.md / notes.md 走 content.js 的文案块 */
     if(f.name === 'README.md'){ return L('readme'); }
     if(f.name === 'notes.md'){ return L('notes'); }
-    if(f.name === 'exp.md'){ return cmdText('exp'); }
     if(f.item){ return galleryArt(f.item); }
     return L('catmissing').map(function(s){ return s.replace('%FILE%', name); });
   }
@@ -1221,7 +1220,7 @@
       if(leaf.files.indexOf(file) < 0){ leaf.files.push(file); }
     });
     var root = ensure('');
-    ['README.md','notes.md','exp.md'].forEach(function(f){
+    ['README.md','notes.md'].forEach(function(f){
       if(root.files.indexOf(f) < 0){ root.files.push(f); }
     });
     dirIndexCache = map;
