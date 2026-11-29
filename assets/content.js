@@ -61,12 +61,13 @@ window.SITE = {
     abstractLabel: { en: 'ABSTRACT', zh: '摘要' },
     abstract: {
       en: 'This document was printed from my personal website, which is a terminal you can type into. ' +
-          'The body covers who I am, what I am studying and applying for, and what I do outside the desk. ' +
-          'The appendix collects the ASCII drawings I made, an index of every asset on the site, and notes on ' +
-          'how to play with the terminal itself — the live version is one scan away.',
-      zh: '这份材料是从我的个人网站打印出来的，那个网站是一个可以输入命令的终端。' +
-          '正文讲我是谁、在学什么、在申请什么，以及桌面之外我在做什么。' +
-          '附录收着我画的 ASCII 画、站内全部素材的索引，还有怎么玩那个终端的说明——' +
+          'The body opens with the project itself — what it is, where to open it, how it was built — ' +
+          'then a guide to the commands that actually work, and a showcase of the interface as it really looks. ' +
+          'The appendix collects the ASCII drawings I made, an index of every asset on the site, and how to ' +
+          'reach me — the live version is one scan away.',
+      zh: '这份材料从我的个人网站打印出来，那个网站是一个可以输入命令的终端。' +
+          '正文先讲这个项目本身——它是什么、去哪儿打开、怎么搭起来的——然后是一份命令指南，' +
+          '还有界面的实景展示。附录收着我画的 ASCII 画、站内全部素材的索引，还有联系方式——' +
           '扫一下二维码就能进去。'
     },
     keywordsLabel: { en: 'Keywords', zh: '关键词' },
@@ -79,27 +80,78 @@ window.SITE = {
     bodyLabel: { en: 'BODY', zh: '正文' },
     appLabel:  { en: 'APPENDIX', zh: '附录' },
     pageLabel: { en: 'page', zh: '页' },
-
-    /* 正文三章 */
-    body: {
-      who: {
-        title: { en: 'Background', zh: '背景' },
-        lead:  { en: 'Who I am, where I am from, and the two things that keep me busy.',
-                 zh: '我是谁、从哪来，以及让我停不下来的那两件事。' }
+    /* 第一部分：项目介绍 —— 英文为作者原文照抄（含 `code` 与 **加粗** 记号），中文为原生重写 */
+    intro: {
+      kicker: { en: '~/jiarong % whoami', zh: '~/jiarong % whoami' },
+      url:    'http://bl11lll.github.io',
+      lead: {
+        en: [
+          'This is my personal homepage — a zsh-style web terminal where you can actually type in commands. It brings together a part of my Mathematics & Computer Science background, project logs (`notes.md`), and my life outside of work into an explorable virtual file system.',
+          'This was a project driven by personal interest, so the content is still a work in progress. However, I hope you can get to know a part of me through it. More materials and experiences will be updated continuously.'
+        ],
+        zh: [
+          '这是我的个人主页 —— 一个 zsh 风格的网页终端，你可以真的在里面敲命令。它把我的数学与计算机专业背景的一部分、项目记录（`notes.md`），和工作之外的生活，装进了一个可以到处翻的虚拟文件系统。',
+          '这个项目完全是出于兴趣做的，所以内容还在慢慢补。希望你能通过它认识到我的一部分；更多的材料和经历会持续更新。'
+        ]
       },
-      now: {
-        title: { en: 'Research Interest and Application', zh: '研究兴趣与申请方向' },
-        lead:  { en: 'What I am studying now, where I am applying, and what I am learning on the side.',
-                 zh: '现在在学什么、在申请哪、以及我在拿什么填坑。' }
+      guide: {
+        en: 'You can go straight to http://bl11lll.github.io to enter the site. On mobile you can also scan the QR code below to open it.',
+        zh: '可以直接访问 http://bl11lll.github.io 进入；移动端除了输入网址，还可以扫描二维码查看。'
       },
-      daily: {
-        title: { en: 'Beyond the Desk', zh: '桌面之外' },
-        lead:  { en: 'Nine things I do that have nothing to do with coursework.',
-                 zh: '九件和课业完全无关的事。' }
+      builtTitle: { en: 'How it was built', zh: '它是怎么搭起来的' },
+      builtLead: {
+        en: 'I focused on system architecture and interaction design, while using AI tools (such as DeepSeek and Minimax) as assistance to accelerate the generation of the initial front-end layout and CSS code.',
+        zh: '我主要负责系统架构和交互设计，同时用 AI 工具（DeepSeek 和 Minimax）做辅助，加快前端初始布局和 CSS 代码的生成。'
+      },
+      builtBullets: [
+        {
+          t: { en: 'Architecture Design', zh: '架构设计' },
+          d: {
+            en: 'This part was completed by AI, which mapped out the virtual file system to ensure the directory structure (e.g., `photos/`, `gallery/`) is logical and meets expectations. I am still learning the technical details and operations in this area.',
+            zh: '这部分由 AI 完成：它把虚拟文件系统的结构先梳理出来，保证目录层级（比如 `photos/`、`gallery/`）合理、符合预期。这一块的技术细节和具体操作，我还在学。'
+          }
+        },
+        {
+          t: { en: 'Core Logic', zh: '核心逻辑' },
+          d: {
+            en: 'I hand-coded the custom Tab key auto-completion algorithm. This covers path traversal, automatically appending a trailing slash (`/`) to folders, and strictly enforcing case sensitivity, aiming to replicate the logic and experience of a real terminal.',
+            zh: 'Tab 键自动补全的算法是我自己手写的。它处理路径遍历、给文件夹自动补上结尾的 `/`，并且严格区分大小写——目标是复刻真实终端的逻辑和手感。'
+          }
+        },
+        {
+          t: { en: 'Debugging & Fixes', zh: '调试与修复' },
+          d: {
+            en: 'I spent a significant amount of time handling various edge cases in the AI-generated code — including optimizing mobile responsiveness, improving the DOM update mechanism for a smoother typing experience, and fixing layout bugs.',
+            zh: 'AI 生成的代码里有不少边角情况，我花了很大时间处理：移动端响应式优化、DOM 更新机制的打磨（让打字更顺），以及一些布局上的 bug。'
+          }
+        }
+      ],
+      outro: {
+        en: 'This experience gave me a deep understanding of how to treat AI as an engineering tool: it builds the framework and skeleton, while the core logic and debugging are controlled by me personally.',
+        zh: '这段经历让我真正理解了怎么把 AI 当成工程工具来用：它负责搭框架和骨架，核心逻辑和调试我自己牢牢掌握。'
       }
     },
 
-    /* 附录四节 */
+    /* 正文三部分 */
+    body: {
+      intro: {
+        title: { en: 'Project Introduction', zh: '项目介绍' },
+        lead:  { en: 'What this site is, where to open it, and how it was built.',
+                 zh: '这个网站是什么、去哪儿打开、以及它是怎么搭起来的。' }
+      },
+      play: {
+        title: { en: 'How to Play', zh: '使用指南' },
+        lead:  { en: 'The site is a real terminal. These commands actually work.',
+                 zh: '网站是一个真的终端。下面这些命令都能敲。' }
+      },
+      show: {
+        title: { en: 'Interface Showcase', zh: '界面展示' },
+        lead:  { en: 'What it looks like when you arrive — and the panels under the window.',
+                 zh: '刚打开时的样子——以及窗口下面的那些面板。' }
+      }
+    },
+
+    /* 附录三节 */
     app: {
       gal: {
         title: { en: 'ASCII Gallery', zh: 'ASCII 画廊' },
@@ -110,11 +162,6 @@ window.SITE = {
         title: { en: 'Asset Index', zh: '素材索引' },
         lead:  { en: 'Everything on the site, with the path that opens it.',
                  zh: '站内全部素材，以及打开它们的路径。' }
-      },
-      play: {
-        title: { en: 'How to Play', zh: '怎么玩' },
-        lead:  { en: 'The site is a real terminal. These commands actually work.',
-                 zh: '网站是一个真的终端。下面这些命令都能敲。' }
       },
       contact: {
         title: { en: 'Contact', zh: '联系我' },
@@ -272,7 +319,7 @@ window.SITE = {
       '',
       '  {{a|PRINTABLE DOSSIER}}',
       '    this whole site can be printed as an A4 PDF - {{u|dossier.html|dossier.html}}',
-      '    it holds the ASCII drawings, the logs, and a page telling you how to play with this terminal',
+      '    it opens with the project itself, then a guide to the commands, the interface as it really looks, and the ASCII drawings',
       '    open it, press {{c|Ctrl+P}}, choose "Save as PDF"',
       '',
       '  {{a|TAB COMPLETION IN 30 SECONDS}}',
@@ -344,7 +391,7 @@ window.SITE = {
       '',
       '  {{a|可打印版}}',
       '    整个网站可以打印成 A4 的 PDF —— {{u|dossier.html|dossier.html}}',
-      '    里面有 ASCII 画、生活记录，还有一页教你怎么玩这个终端',
+      '    里面有项目介绍、命令指南、界面实景，还有那些 ASCII 画',
       '    打开它，按 {{c|Ctrl+P}}，选「另存为 PDF」',
       '',
       '  {{a|TAB 补全怎么用}}',

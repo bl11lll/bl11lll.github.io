@@ -60,6 +60,14 @@
     return out;
   }
 
+  /* 行内 markdown：介绍部分照抄原文，`code` 和 **加粗** 的记号要留住 ───── */
+  function inline(text){
+    var s = esc(text);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return s;
+  }
+
   /* 把 content.js 里的一组行渲染成 <ul class="blk"> ───────────────────── */
   /* 终端语境的分隔行和「More:」在纸上多余，去掉 */
   function skipLine(line){
@@ -135,45 +143,43 @@
   }
 
 
-  /* ── 页：关于 ───────────────────────────────────────────────────────── */
-  function buildWho(){
-    var C = S.commands || {};
+  /* ── 页：项目介绍（英文原文照抄 + 中文原生重写） ───────────────────── */
+  function buildIntro(){
+    var I = (S.dossier || {}).intro || {};
     var html = '<section class="page">';
     html += '<div class="pbody">';
-    html += block(pick(C.whoami), {});
-    html += '<p class="pnote"><b>' + (LANG === 'zh' ? '一句话：' : 'In one line: ') + '</b>' +
-      esc(LANG === 'zh'
-        ? '在严谨的数学证明和"能跑就行"的代码之间来回横跳的一只猫。'
-        : 'Someone who ping-pongs between rigorous proofs and "if it runs, it\'s good enough" code — with a cat keeping watch.') +
-      '</p>';
-    html += '<h3 class="psub">' + (LANG === 'zh' ? '详细一点' : 'A little more') + '</h3>';
-    html += block(pick(C.about), {});
+
+    html += '<div class="intro__kicker">' + esc(t(I.kicker)) + '</div>';
+    html += '<div class="intro__url"><code>' + esc(I.url) + '</code></div>';
+
+    (pick(I.lead) || []).forEach(function(p){
+      html += '<p class="intro__p">' + inline(p) + '</p>';
+    });
+
+    /* 网址 + 二维码引导（插在介绍与「How it was built」之间） */
+    html += '<div class="guide">';
+    html += '<div class="guide__txt"><b>' +
+      (LANG === 'zh' ? '现在就进去' : 'Go straight in') + '</b><br />' + inline(t(I.guide)) + '</div>';
+    html += '<img class="guide__qr" src="assets/img/qr-site.svg" alt="" />';
+    html += '</div>';
+
     html += '</div>';
     html += '</section>';
-    return html;
-  }
 
-  /* ── 页：现在在干嘛 + 爱好 ─────────────────────────────────────────── */
-  function buildNow(){
-    var C = S.commands || {};
-    var html = '<section class="page">';
+    /* 第二页：怎么搭起来的 */
+    html += '<section class="page">';
     html += '<div class="pbody">';
-    html += block(pick(C.now), {});
-    html += '<p class="pnote"><b>' + (LANG === 'zh' ? '爱好清单：' : 'Daily hobbies: ') + '</b>' +
-      (LANG === 'zh' ? '键盘与钢琴、吉他、画画、手工、摄影、游泳、游戏、影视，外加养猫。' :
-                      'Keyboard and piano, guitar, drawing, crafts, photography, swimming, games, cinema — plus one cat.') +
-      '</p>';
-    html += '</div>';
-    html += '</section>';
-    return html;
-  }
+    html += '<h3 class="intro__h">' + esc(t(I.builtTitle)) + '</h3>';
+    html += '<p class="intro__p">' + inline(t(I.builtLead)) + '</p>';
 
-  /* ── 页：生活页（爱好全文） ───────────────────────────────────────── */
-  function buildDaily(){
-    var C = S.commands || {};
-    var html = '<section class="page">';
-    html += '<div class="pbody">';
-    html += block(pick(C.hobbies), {});
+    html += '<ul class="intro__list">';
+    (I.builtBullets || []).forEach(function(b){
+      html += '<li><b>' + esc(t(b.t)) + '</b><span>' + inline(t(b.d)) + '</span></li>';
+    });
+    html += '</ul>';
+
+    html += '<p class="intro__p intro__outro">' + inline(t(I.outro)) + '</p>';
+
     html += '</div>';
     html += '</section>';
     return html;
@@ -388,20 +394,71 @@
     return html;
   }
 
+  /* ── 页：界面展示 ───────────────────────────────────────────────────── */
+  /* 两张整页截图 + 一页趣味图片（用的就是站内那两张小画） */
+  var SHOW_SHOTS = [
+    {
+      img:   'assets/img/shot-home.png',
+      label: { en: 'THE FIRST SCREEN', zh: '第一屏' },
+      cap: {
+        en: 'The homepage as you arrive it. The intro types itself out, and "Hi, I\'m Jiarong" lands in green.',
+        zh: '刚进网站时的样子。开场白会自己一个字一个字敲出来，"Hi, I\'m Jiarong" 是绿色的。'
+      }
+    },
+    {
+      img:   'assets/img/shot-panel.png',
+      label: { en: 'LOG & SHORTCUTS', zh: '日志与快捷键' },
+      cap: {
+        en: 'Under the window: a live output log on top, and the keyboard shortcuts that work everywhere on the page.',
+        zh: '窗口下面：上面是实时输出日志，下面是全站都能用的快捷键。'
+      }
+    }
+  ];
+
+  function buildShowcase(){
+    var html = '';
+
+    SHOW_SHOTS.forEach(function(s){
+      html += '<section class="page">';
+      html += '<div class="pbody">';
+      html += '<div class="shot__label">' + esc(t(s.label)) + '</div>';
+      html += '<div class="shot"><img class="shot__img" src="' + s.img + '" alt="" /></div>';
+      html += '<p class="shot__cap">' + esc(t(s.cap)) + '</p>';
+      html += '</div></section>';
+    });
+
+    /* 趣味图片：两张站内的小画 */
+    var picks = [find('guitar'), find('game_boy')];
+    html += '<section class="page">';
+    html += '<div class="pbody">';
+    html += '<div class="shot__label">' + (LANG === 'zh' ? '一些画' : 'SOME DRAWINGS') + '</div>';
+    html += '<ul class="gal">';
+    picks.forEach(function(it){
+      if(it){ html += artBlock(it, t(it.title) || it.id, t(it.note), { narrow:true }); }
+    });
+    html += '</ul>';
+    html += '<p class="shot__cap">' +
+      (LANG === 'zh'
+        ? '这两张在站内都能单独打开：cat gallery/&lt;文件名&gt;。画都在 gallery/ 下面。'
+        : 'Each one opens on the site: cat gallery/&lt;file&gt;. All the drawings live under gallery/.') +
+      '</p>';
+    html += '</div></section>';
+    return html;
+  }
+
   /* ── 组装 ───────────────────────────────────────────────────────────── */
   /* 双层结构：
      正文三章（写给申请委员会）+ 附录四节（留给会玩的人）。
      目录页的页码是算出来的，不是写死的 —— 章节增删会自动重排。 */
 
-  /* 章节表：kind 决定它进正文还是附录 */
+  /* 章节表：kind 决定它进正文还是附录；num 是目录里显示的编号 */
   var CHAPTERS = [
-    { kind:'body', key:'who',     build:buildWho },
-    { kind:'body', key:'now',     build:buildNow },
-    { kind:'body', key:'daily',   build:buildDaily },
-    { kind:'app',  key:'gal',     build:buildGal },
-    { kind:'app',  key:'idx',     build:buildIdx },
-    { kind:'app',  key:'play',    build:buildPlay },
-    { kind:'app',  key:'contact', build:buildContact }
+    { kind:'body', key:'intro',   num:'§1',  build:buildIntro },
+    { kind:'body', key:'play',    num:'§2',  build:buildPlay },
+    { kind:'body', key:'show',    num:'§3',  build:buildShowcase },
+    { kind:'app',  key:'gal',     num:'A.1', build:buildGal },
+    { kind:'app',  key:'idx',     num:'A.2', build:buildIdx },
+    { kind:'app',  key:'contact', num:'A.3', build:buildContact }
   ];
 
   /* 画廊这一章有两组内容：一张大图独占页 + 若干张小图排版 */
@@ -534,9 +591,7 @@
         html += '<li class="toc__group">' + esc(label) + '</li>';
         lastKind = p.ch.kind;
       }
-      var num = (p.ch.kind === 'body' ? '§' : 'A.') + (p.ch.kind === 'body'
-        ? (['who','now','daily'].indexOf(p.ch.key) + 1)
-        : (['gal','idx','play','contact'].indexOf(p.ch.key) + 1));
+      var num = p.ch.num;
       html += '<li class="toc__row"><span class="toc__num">' + esc(num) + '</span>' +
         '<span class="toc__name">' + esc(t(meta.title)) + '</span>' +
         '<span class="toc__dots"></span>' +
