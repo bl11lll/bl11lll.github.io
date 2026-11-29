@@ -49,6 +49,81 @@ window.SITE = {
     /* 画廊素材由 素材库\build-assets.ps1 生成到 assets/ascii.js */
   },
 
+  /* ── 打印版报告（dossier.html）的结构与文案 ─────────────────────────
+     双层：正文写给申请委员会，附录留给会玩的人。
+     章节标题 + 一句导语，目录页按这个自动生成。 */
+  dossier: {
+    title:   { en: 'A Supplementary Report', zh: '一份附加材料报告' },
+    sub:     { en: 'ASCII drawings, life logs, and a terminal you can type into',
+               zh: 'ASCII 画、生活记录，和一个能敲命令的终端' },
+    date:    { en: 'Printed from bl11lll.github.io', zh: '打印自 bl11lll.github.io' },
+
+    abstractLabel: { en: 'ABSTRACT', zh: '摘要' },
+    abstract: {
+      en: 'This document was printed from my personal website, which is a terminal you can type into. ' +
+          'The body covers who I am, what I am studying and applying for, and what I do outside the desk. ' +
+          'The appendix collects the ASCII drawings I made, an index of every asset on the site, and notes on ' +
+          'how to play with the terminal itself — the live version is one scan away.',
+      zh: '这份材料是从我的个人网站打印出来的，那个网站是一个可以输入命令的终端。' +
+          '正文讲我是谁、在学什么、在申请什么，以及桌面之外我在做什么。' +
+          '附录收着我画的 ASCII 画、站内全部素材的索引，还有怎么玩那个终端的说明——' +
+          '扫一下二维码就能进去。'
+    },
+    keywordsLabel: { en: 'Keywords', zh: '关键词' },
+    keywords: {
+      en: 'Mathematics · Computer Science · ASCII art · Terminal interface · Interactive web',
+      zh: '数学 · 计算机 · ASCII 画 · 终端界面 · 交互网页'
+    },
+
+    tocLabel: { en: 'CONTENTS', zh: '目录' },
+    bodyLabel: { en: 'BODY', zh: '正文' },
+    appLabel:  { en: 'APPENDIX', zh: '附录' },
+    pageLabel: { en: 'page', zh: '页' },
+
+    /* 正文三章 */
+    body: {
+      who: {
+        title: { en: 'Background', zh: '背景' },
+        lead:  { en: 'Who I am, where I am from, and the two things that keep me busy.',
+                 zh: '我是谁、从哪来，以及让我停不下来的那两件事。' }
+      },
+      now: {
+        title: { en: 'Research Interest and Application', zh: '研究兴趣与申请方向' },
+        lead:  { en: 'What I am studying now, where I am applying, and what I am learning on the side.',
+                 zh: '现在在学什么、在申请哪、以及我在拿什么填坑。' }
+      },
+      daily: {
+        title: { en: 'Beyond the Desk', zh: '桌面之外' },
+        lead:  { en: 'Nine things I do that have nothing to do with coursework.',
+                 zh: '九件和课业完全无关的事。' }
+      }
+    },
+
+    /* 附录四节 */
+    app: {
+      gal: {
+        title: { en: 'ASCII Gallery', zh: 'ASCII 画廊' },
+        lead:  { en: 'Drawings made out of characters. Every one of them can be opened on the site.',
+                 zh: '用字符画出来的东西。每一张在站内都能单独打开。' }
+      },
+      idx: {
+        title: { en: 'Asset Index', zh: '素材索引' },
+        lead:  { en: 'Everything on the site, with the path that opens it.',
+                 zh: '站内全部素材，以及打开它们的路径。' }
+      },
+      play: {
+        title: { en: 'How to Play', zh: '怎么玩' },
+        lead:  { en: 'The site is a real terminal. These commands actually work.',
+                 zh: '网站是一个真的终端。下面这些命令都能敲。' }
+      },
+      contact: {
+        title: { en: 'Contact', zh: '联系我' },
+        lead:  { en: 'Where to find me — and how to keep playing.',
+                 zh: '怎么找到我——以及怎么接着玩。' }
+      }
+    }
+  },
+
   /* ── 画廊：清单由 assets/ascii.js 自动生成 ───────────────────────── */
   gallery: {
     en: [

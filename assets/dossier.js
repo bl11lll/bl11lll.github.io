@@ -134,39 +134,11 @@
       '</div>';
   }
 
-  /* ── 页：封面 ───────────────────────────────────────────────────────── */
-  function pageCover(){
-    var m = S.meta;
-    var avatar = S.ascii.avatar || [];
-
-    var host = S.chrome.host;
-    var tag = t(m.tagline);
-
-    var html = '<section class="page cover">';
-    html += '<div class="cover__win">';
-    html += '<div class="cover__bar"><span class="cover__dots"><i></i><i></i><i></i></span><span>' + esc(host) + '</span></div>';
-    html += '<h1 class="cover__name">Jiarong Liu</h1>';
-    html += '<p class="cover__zh">' + (LANG === 'zh' ? '刘佳蓉' : '刘佳蓉') + '</p>';
-    html += '<div class="cover__rule"></div>';
-    html += '<p class="cover__tag">' + esc(tag) + '</p>';
-    html += '<div class="cover__arts"><pre>' + esc(avatar.join('\n')) + '</pre></div>';
-    html += '<div class="cover__hint">' +
-      '<b>' + (LANG === 'zh' ? '这份材料里的东西都是真的。' : 'Everything in this document is real.') + '</b><br />' +
-      (LANG === 'zh'
-        ? '整份文档由我的个人网站打印而成 —— 一个可以真的敲命令的终端。<br />ASCII 画、照片和日志都来自那里。'
-        : 'This document was printed from my personal website — a terminal you can actually type into.<br />The ASCII drawings, the photos, and the log all come from there.') +
-      '</div>';
-    html += '</div>';
-    html += '</section>';
-    return html;
-  }
 
   /* ── 页：关于 ───────────────────────────────────────────────────────── */
-  function pageAbout(){
+  function buildWho(){
     var C = S.commands || {};
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '我是谁' : 'Who I am') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '自我介绍 · 一句话版 + 完整版' : 'One-liner, then the longer version') + '</small></h2>';
     html += '<div class="pbody">';
     html += block(pick(C.whoami), {});
     html += '<p class="pnote"><b>' + (LANG === 'zh' ? '一句话：' : 'In one line: ') + '</b>' +
@@ -182,11 +154,9 @@
   }
 
   /* ── 页：现在在干嘛 + 爱好 ─────────────────────────────────────────── */
-  function pageNow(){
+  function buildNow(){
     var C = S.commands || {};
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '现在' : 'Now') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '最近在干嘛' : 'What I am up to') + '</small></h2>';
     html += '<div class="pbody">';
     html += block(pick(C.now), {});
     html += '<p class="pnote"><b>' + (LANG === 'zh' ? '爱好清单：' : 'Daily hobbies: ') + '</b>' +
@@ -199,11 +169,9 @@
   }
 
   /* ── 页：生活页（爱好全文） ───────────────────────────────────────── */
-  function pageHobbies(){
+  function buildDaily(){
     var C = S.commands || {};
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '日常' : 'Daily') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '一些非正式的记录' : 'Some unofficial logs about me') + '</small></h2>';
     html += '<div class="pbody">';
     html += block(pick(C.hobbies), {});
     html += '</div>';
@@ -280,7 +248,7 @@
      一行可以放：1 张宽画，或 2 张窄画。每行单独一页。 */
   var NARROW_MAX_W = 50;
 
-  function pageGallery(){
+  function buildGalRows(){
     var big = find('star_wars');
     var items = [];
     PICKS.forEach(function(p){
@@ -304,11 +272,7 @@
     var html = '';
     rows.forEach(function(row){
       html += '<section class="page">';
-      html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? 'ASCII 画廊' : 'ASCII Gallery') + '</span>' +
-        '<small>' + (LANG === 'zh'
-          ? '我用字符画下来的东西 —— 全部可以 cat 出来看'
-          : 'Things I drew with characters — every one of them can be catted open on the site') + '</small></h2>';
-      html += '<div class="pbody"><ul class="gal">';
+        html += '<div class="pbody"><ul class="gal">';
       row.items.forEach(function(e){
         html += artBlock(e.it, t(e.it.title) || e.p.label[LANG] || e.p.label.en, t(e.it.note),
           { narrow: row.pair });
@@ -320,11 +284,9 @@
   }
 
   /* 大图独占一页：铺满，视觉冲击最强 */
-  function pageGalleryBig(){
+  function buildGal(){
     var it = find('star_wars');
     var html = '<section class="page page--art">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? 'ASCII 画廊' : 'ASCII Gallery') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '一张大的，慢慢看' : 'One big one — take your time') + '</small></h2>';
     html += '<div class="pbody"><ul class="gal">';
     if(it){
       html += artBlock(it, t(it.title) || 'Star Wars', t(it.note), {});
@@ -335,13 +297,9 @@
   }
 
   /* ── 页：画廊索引 ──────────────────────────────────────────────────── */
-  function pageIndex(){
+  function buildIdx(){
     var items = allItems();
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '全部素材' : 'Full Index') + '</span>' +
-      '<small>' + (LANG === 'zh'
-        ? '共 ' + items.length + ' 张 · 在线可以逐张打开'
-        : items.length + ' pieces in total — open them one by one online') + '</small></h2>';
     html += '<div class="pbody"><ul class="gidx">';
     items.forEach(function(it){
       var title = t(it.title) || it.id;
@@ -359,7 +317,7 @@
   }
 
   /* ── 页：怎么玩 ─────────────────────────────────────────────────────── */
-  function pagePlay(){
+  function buildPlay(){
     var cmds = [
       { c:'help',              d:'view all commands' },
       { c:'about',             d:'about me' },
@@ -377,8 +335,6 @@
     var kl = keys[LANG] || keys.en || [];
 
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '怎么玩' : 'How to play') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '这是一个真的终端 —— 这些命令都能敲' : 'It is a real terminal — these all work') + '</small></h2>';
     html += '<div class="pbody">';
     html += '<ul class="play__cmds">';
     html += '<li><span class="c">~/site %</span></li>';
@@ -406,10 +362,8 @@
   }
 
   /* ── 页：联系方式 ───────────────────────────────────────────────────── */
-  function pageContact(){
+  function buildContact(){
     var html = '<section class="page">';
-    html += '<h2 class="ptitle"><span>' + (LANG === 'zh' ? '联系我' : 'Contact') + '</span>' +
-      '<small>' + (LANG === 'zh' ? '想聊什么都行' : 'Open to anything') + '</small></h2>';
     html += '<div class="pbody">';
     html += '<ul class="contact__rows">';
     html += '<li><span class="k">' + (LANG === 'zh' ? '邮箱' : 'Mail') + '</span>' +
@@ -435,24 +389,161 @@
   }
 
   /* ── 组装 ───────────────────────────────────────────────────────────── */
+  /* 双层结构：
+     正文三章（写给申请委员会）+ 附录四节（留给会玩的人）。
+     目录页的页码是算出来的，不是写死的 —— 章节增删会自动重排。 */
+
+  /* 章节表：kind 决定它进正文还是附录 */
+  var CHAPTERS = [
+    { kind:'body', key:'who',     build:buildWho },
+    { kind:'body', key:'now',     build:buildNow },
+    { kind:'body', key:'daily',   build:buildDaily },
+    { kind:'app',  key:'gal',     build:buildGal },
+    { kind:'app',  key:'idx',     build:buildIdx },
+    { kind:'app',  key:'play',    build:buildPlay },
+    { kind:'app',  key:'contact', build:buildContact }
+  ];
+
+  /* 画廊这一章有两组内容：一张大图独占页 + 若干张小图排版 */
+  var CHAPTER_EXTRA = {
+    gal: [ buildGalRows ]
+  };
+
+  function chapterMeta(kind, key){
+    var D = S.dossier || {};
+    var group = kind === 'body' ? (D.body || {}) : (D.app || {});
+    return group[key] || { title:{ en:key, zh:key }, lead:{ en:'', zh:'' } };
+  }
+
+  /* 一章可能占多页（画廊 3 页）。返回该章的页数与每页内容 */
+  function chapterSections(ch){
+    var raw = ch.build();
+    var parts = raw.split(/(?=<section class="page)/).filter(function(s){ return s.trim() !== ''; });
+    var out = parts.map(function(p){
+      return p.replace(/^<section class="page[^"]*">/, '').replace(/<\/section>$/, '');
+    });
+    /* 这一章额外的几组内容（比如画廊的大图页 + 小图页） */
+    var extra = CHAPTER_EXTRA[ch.key] || [];
+    extra.forEach(function(fn){
+      var raw2 = fn();
+      raw2.split(/(?=<section class="page)/).filter(function(s){ return s.trim() !== ''; }).forEach(function(p){
+        out.push(p.replace(/^<section class="page[^"]*">/, '').replace(/<\/section>$/, ''));
+      });
+    });
+    return out;
+  }
+
   function build(){
     var root = document.getElementById('pages');
-    var builders = [pageCover, pageAbout, pageNow, pageHobbies, pageGalleryBig, pageGallery, pageIndex, pagePlay, pageContact];
-    /* 先算出总页数：画廊那页可能拆成多页 */
-    var sections = [];
-    builders.forEach(function(fn){
-      var sec = fn();
-      /* 一个 builder 可能吐出多页（<section>…</section> 重复） */
-      var parts = sec.split(/(?=<section class="page)/).filter(function(s){ return s.trim() !== ''; });
-      parts.forEach(function(p){ sections.push(p); });
+    var D = S.dossier || {};
+
+    /* 先算每章占几页，目录页码要用 */
+    var plan = CHAPTERS.map(function(ch){
+      return { ch:ch, pages:chapterSections(ch) };
     });
-    var total = sections.length;
+
+    var frontPages = 2;   /* 封面 + 摘要与目录 */
+    var page = frontPages + 1;
+    plan.forEach(function(p){
+      p.start = page;
+      p.end = page + p.pages.length - 1;
+      page = p.end + 1;
+    });
+    var total = page - 1;
+
     var html = '';
-    sections.forEach(function(sec, i){
-      var inner = sec.replace(/^<section class="page[^"]*">/, '').replace(/<\/section>$/, '');
-      html += '<section class="page">' + inner + foot(i + 1, total) + '</section>';
+
+    /* 封面 */
+    html += '<section class="page page--cover">' + coverInner() + foot(1, total) + '</section>';
+
+    /* 摘要 + 目录 */
+    html += '<section class="page page--toc">' + tocInner(plan, total) + foot(2, total) + '</section>';
+
+    /* 正文与附录 */
+    var n = frontPages + 1;
+    plan.forEach(function(p){
+      var meta = chapterMeta(p.ch.kind, p.ch.key);
+      var title = t(meta.title);
+      var lead = t(meta.lead);
+      p.pages.forEach(function(inner, i){
+        var head = '';
+        /* 章节第一页给大标题，后面的页只给页眉 */
+        if(i === 0){
+          head = '<h2 class="ptitle"><span>' + esc(title) + '</span>' +
+            (lead ? '<small>' + esc(lead) + '</small>' : '') + '</h2>';
+        }
+        var running = '<div class="phead">' + esc(title) + '</div>';
+        var cls = 'page';
+        if(/page--art/.test(inner)){ cls += ' page--art'; }
+        html += '<section class="' + cls + '">' + running + head + inner + foot(n, total) + '</section>';
+        n++;
+      });
     });
+
     root.innerHTML = html;
+  }
+
+  /* ── 封面（报告体例） ───────────────────────────────────────────────── */
+  function coverInner(){
+    var D = S.dossier || {};
+    var avatar = S.ascii.avatar || [];
+    var html = '';
+    html += '<div class="rcov">';
+    html += '<div class="rcov__top">' + esc(t(D.date)) + '</div>';
+    html += '<div class="rcov__mid">';
+    html += '<div class="rcov__left">';
+    html += '<h1 class="rcov__title">' + esc(t(D.title)) + '</h1>';
+    html += '<p class="rcov__sub">' + esc(t(D.sub)) + '</p>';
+    html += '</div>';
+    html += '<div class="rcov__art"><pre>' + esc(avatar.join('\n')) + '</pre></div>';
+    html += '</div>';
+    html += '<div class="rcov__by">';
+    html += '<div class="rcov__name">Jiarong Liu <span>' + (LANG === 'zh' ? '刘佳蓉' : '') + '</span></div>';
+    html += '<div class="rcov__meta">' + esc(t(S.meta.tagline)) + '</div>';
+    html += '<div class="rcov__meta">' + esc(S.chrome.host) + '</div>';
+    html += '</div>';
+    html += '<div class="rcov__note">' +
+      (LANG === 'zh'
+        ? '这份材料里的东西都是真的。它由我的个人网站打印而成 —— 一个可以真的敲命令的终端。<br />ASCII 画、生活记录和日志都来自那里。'
+        : 'Everything in this document is real. It was printed from my personal website — a terminal you can actually type into.<br />The ASCII drawings, the logs, and the photos all come from there.') +
+      '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ── 摘要 + 目录 ────────────────────────────────────────────────────── */
+  function tocInner(plan, total){
+    var D = S.dossier || {};
+    var html = '';
+    html += '<h2 class="ptitle"><span>' + esc(t(D.tocLabel)) + '</span></h2>';
+
+    /* 摘要 */
+    html += '<div class="abs">';
+    html += '<div class="abs__label">' + esc(t(D.abstractLabel)) + '</div>';
+    html += '<p class="abs__text">' + esc(t(D.abstract)) + '</p>';
+    html += '<div class="abs__kw"><b>' + esc(t(D.keywordsLabel)) + '</b> ' + esc(t(D.keywords)) + '</div>';
+    html += '</div>';
+
+    /* 目录 */
+    html += '<ul class="toc">';
+    var lastKind = '';
+    plan.forEach(function(p){
+      var meta = chapterMeta(p.ch.kind, p.ch.key);
+      if(p.ch.kind !== lastKind){
+        var label = p.ch.kind === 'body' ? t(D.bodyLabel) : t(D.appLabel);
+        html += '<li class="toc__group">' + esc(label) + '</li>';
+        lastKind = p.ch.kind;
+      }
+      var num = (p.ch.kind === 'body' ? '§' : 'A.') + (p.ch.kind === 'body'
+        ? (['who','now','daily'].indexOf(p.ch.key) + 1)
+        : (['gal','idx','play','contact'].indexOf(p.ch.key) + 1));
+      html += '<li class="toc__row"><span class="toc__num">' + esc(num) + '</span>' +
+        '<span class="toc__name">' + esc(t(meta.title)) + '</span>' +
+        '<span class="toc__dots"></span>' +
+        '<span class="toc__page">' + (p.pages.length > 1 ? (p.start + '–' + p.end) : p.start) + '</span></li>';
+    });
+    html += '</ul>';
+    return html;
   }
 
   function boot(){

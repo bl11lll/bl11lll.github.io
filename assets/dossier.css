@@ -153,6 +153,125 @@ body{
 }
 .cover__hint b{ color:var(--pg-cyan); font-weight:700; }
 
+/* ── 报告封面 ───────────────────────────────────────────────────────── */
+.page--cover{ padding-top:0; padding-bottom:34mm; }
+.rcov{ height:100%; display:flex; flex-direction:column; }
+.rcov__top{
+  font:400 8.4pt/1 var(--mono);
+  color:var(--ink-dim);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.rcov__mid{
+  flex:1 1 auto;
+  display:flex; align-items:center; gap:10mm;
+  padding:12mm 0;
+}
+.rcov__left{ flex:1 1 auto; min-width:0; }
+.rcov__art{ flex:0 0 auto; }
+.rcov__art pre{
+  margin:0; font:400 12pt/1.18 var(--mono);
+  color:#243028; white-space:pre;
+}
+.rcov__title{
+  margin:0;
+  font:700 24pt/1.26 var(--mono);
+  letter-spacing:.005em;
+}
+.rcov__sub{
+  margin:5mm 0 0;
+  font:400 11.4pt/1.62 var(--mono);
+  color:var(--pg-cyan);
+}
+.rcov__by{
+  margin:0;
+  padding-top:7mm;
+  border-top:1.4pt solid #1A2420;
+}
+.rcov__name{
+  font:700 16pt/1.4 var(--mono);
+}
+.rcov__name span{ color:var(--ink-dim); font-weight:400; font-size:13pt; }
+.rcov__meta{
+  font:400 10.4pt/1.68 var(--mono);
+  color:var(--ink-dim);
+}
+.rcov__note{
+  margin-top:5mm;
+  font:400 9pt/1.72 var(--mono);
+  color:var(--ink);
+}
+.rcov__note b{ color:var(--pg-green); }
+
+/* ── 摘要 + 目录 ────────────────────────────────────────────────────── */
+.page--toc{ padding-bottom:20mm; }
+.abs{
+  margin:0 0 8mm;
+  padding:4.5mm 5mm;
+  background:var(--pg-wash);
+  border-left:1.4pt solid var(--pg-green);
+}
+.abs__label{
+  font:700 8.6pt/1 var(--mono);
+  color:var(--pg-green);
+  letter-spacing:.12em;
+}
+.abs__text{
+  margin:3mm 0 0;
+  font:400 9.6pt/1.76 var(--mono);
+  color:var(--ink);
+}
+.abs__kw{
+  margin-top:3mm;
+  font:400 9pt/1.6 var(--mono);
+  color:var(--ink-dim);
+}
+.abs__kw b{ color:var(--pg-amber); font-weight:700; }
+
+.toc{ margin:0; padding:0; list-style:none; }
+.toc__group{
+  margin:6mm 0 2.5mm;
+  font:700 9pt/1 var(--mono);
+  color:var(--pg-green);
+  letter-spacing:.14em;
+  border-bottom:.8pt solid var(--ink-line);
+  padding-bottom:1.6mm;
+}
+.toc__group:first-child{ margin-top:0; }
+.toc__row{
+  display:flex; align-items:baseline; gap:3mm;
+  padding:1.8mm 0;
+  font:400 10.4pt/1.5 var(--mono);
+  color:var(--ink);
+  border-bottom:.4pt dotted var(--ink-line);
+}
+.toc__num{
+  flex:0 0 auto; min-width:9mm;
+  color:var(--pg-amber); font-weight:700;
+}
+.toc__name{ flex:0 0 auto; }
+.toc__dots{
+  flex:1 1 auto;
+  border-bottom:.5pt dotted var(--ink-line);
+  transform:translateY(-1px);
+}
+.toc__page{
+  flex:0 0 auto;
+  color:var(--ink-dim);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ── 页眉（章节名） ─────────────────────────────────────────────────── */
+.phead{
+  margin:0 0 4mm;
+  padding-bottom:1.8mm;
+  border-bottom:.5pt solid var(--ink-line);
+  font:400 8.2pt/1 var(--mono);
+  color:var(--ink-dim);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
 /* ── 通用页内排版 ───────────────────────────────────────────────────── */
 .ptitle{
   margin:0 0 1.6mm;
@@ -193,6 +312,7 @@ body{
   font:400 10.4pt/1.66 var(--mono);
   color:var(--ink);
   white-space:pre-wrap;
+  max-width:150mm;
 }
 .blk li + li{ margin-top:1.2mm; }
 .blk li.blank{ height:3mm; }
@@ -310,7 +430,8 @@ body{
 .contact__qr em{ font-style:normal; color:var(--pg-amber); }
 
 /* ── 窄屏预览 ───────────────────────────────────────────────────────── */
-@media (max-width:820px){
+/* 只对屏幕生效。A4 宽 794px < 820px，不加 screen 的话打印时也会命中窄屏样式 */
+@media screen and (max-width:820px){
   .page{ width:100%; min-height:auto; margin:0 0 14px; padding:18px 16px 14px; }
   .pfoot{ position:static; margin-top:12px; }
   .dtools{ border-radius:0; margin:0 0 14px; }
