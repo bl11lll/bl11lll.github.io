@@ -806,6 +806,13 @@
         }
       }
     }
+    if(!f && name.indexOf('/') >= 0){
+      /* 在子目录里敲了根目录的路径（如 cat gallery/shows/backstage.txt）：
+         按当前目录找不到，就再从根目录找一次 */
+      var rootTarget = absPath('/' + name.replace(/^\/+/, ''));
+      var fr = fsFileAt(rootTarget);
+      if(fr){ f = fr; }
+    }
     /* 隐藏素材彻底 cat 不出来（一律当作不存在）。
     hobbies 走 libFind() 直接取素材画图，猫还在 */
     if(f && f.hidden){ f = null; }
@@ -1785,11 +1792,12 @@
   }
   /* 跑一条命令：跟命令条按钮的点击处理一致 */
   function runCommand(cmd){
-    if(!cmd){ return; }
+    if(!cmd){ return Promise.resolve(); }
     pushHistory(cmd);
     histIndex = history.length;
     cmdLog.push(cmd);
-    enqueue(function(){ fast = false; return execute(cmd); });
+    /* 返回队列 promise：调用方可以等命令真的跑完再做下一步 */
+    return enqueue(function(){ fast = false; return execute(cmd); });
   }
 
   /* ── B. 抽屉 ──────────────────────────────────────────────────── */
@@ -1972,13 +1980,16 @@
         var fill = b.getAttribute('data-fill');
         var cmd  = b.getAttribute('data-cmd');
         if(cd !== null && cd !== undefined){
-          runCommand('cd ' + cd);
-          /* cd 之后刷新文件树 */
-          setTimeout(function(){ refreshSheet(); }, 400);
+          /* 等 cd 真的跑完再刷新文件树。
+             原来固定等 400ms，命令还在打字动画里，刷新出来的还是旧目录。 */
+          runCommand('cd ' + cd).then(function(){ refreshSheet(); });
           return;
         }
         if(cat !== null && cat !== undefined){
-          runCommand('cat ' + (CWD ? CWD + '/' : '') + cat);
+          /* 只给文件名：文件本来就在当前目录，cat 会按当前目录解析。
+             之前这里拼了 CWD + '/' + 文件名，cat 又按当前目录解析一次，
+             等于路径重复了一遍，在子目录里点文件就打不开。 */
+          runCommand('cat ' + cat);
           closeSheet(false);
           return;
         }
