@@ -423,20 +423,18 @@ window.SITE = {
 
   /* ── 开机自我介绍里的「标签 — 内容」两列 ────────────────────────────
      以前用固定空格对齐，窄屏一折行就乱了。现在拆成结构化数据，
-     由 app.js 渲染成两列网格，任何宽度都对得齐。 */
+     由 app.js 渲染成两列网格，任何宽度都对得齐。
+     同一标签下的内容写成一条，能排下就排在同一行（不浪费右边的地方），
+     排不下时自动换行并对齐到内容列。 */
   profile: {
     en: [
-      { k: 'Programming',     v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}' },
-      { k: '',                v: '{{a|MIPS}} · {{a|Game Boy Assembly (RGBDS)}}' },
-      { k: 'Software & Tools', v: '{{a|Adobe Premiere Pro}} · {{a|Blender (basic modeling)}}' },
-      { k: '',                v: '{{a|DaVinci Resolve (video editing)}}' },
+      { k: 'Programming',     v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}} · {{a|MIPS}} · {{a|Game Boy Assembly (RGBDS)}}' },
+      { k: 'Software & Tools', v: '{{a|Adobe Premiere Pro}} · {{a|Blender (basic modeling)}} · {{a|DaVinci Resolve (video editing)}}' },
       { k: 'Mail',            v: '{{m|liu_jiarong2027@163.com}}' }
     ],
     zh: [
-      { k: '编程', v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}}' },
-      { k: '',      v: '{{a|MIPS}} · {{a|Game Boy 汇编（RGBDS）}}' },
-      { k: '软件', v: '{{a|Adobe Premiere Pro}} · {{a|Blender（基础建模）}}' },
-      { k: '',      v: '{{a|DaVinci Resolve（视频剪辑）}}' },
+      { k: '编程', v: '{{a|C}} · {{a|C++}} · {{a|Java}} · {{a|Python}} · {{a|MIPS}} · {{a|Game Boy 汇编（RGBDS）}}' },
+      { k: '软件', v: '{{a|Adobe Premiere Pro}} · {{a|Blender（基础建模）}} · {{a|DaVinci Resolve（视频剪辑）}}' },
       { k: '邮箱', v: '{{m|liu_jiarong2027@163.com}}' }
     ]
   },
