@@ -875,6 +875,7 @@ body.paper{
 .ln.kvrow .cmdl__c{
   display:inline-block;
   width:var(--kw, 18ch);
+  padding-left:2ch;         /* 标签跟正文段落同一列（正文段落缩进 2 格） */
   text-indent:0;            /* inline-block 会继承外层的负 text-indent，不清零会被推出屏幕 */
   color:var(--dim);
   white-space:nowrap;

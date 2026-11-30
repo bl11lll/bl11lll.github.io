@@ -586,7 +586,7 @@
       var w = widthOf(row.k);
       if(w > maxW){ maxW = w; }
     });
-    var colW = maxW + 2;
+    var colW = maxW + 4;      /* 标签 2 格缩进 + 标签本身 + 2 格间隔 */
     var chain = Promise.resolve();
     rows.forEach(function(row){
       chain = chain.then(function(){
