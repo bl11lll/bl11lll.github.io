@@ -823,18 +823,42 @@ body.paper{
 
 /* 开机介绍的两列（标签 — 内容）：内容折行也回到自己那一列 */
 
-/* 开机日志：时间戳 / 内容+进度点+状态（内容、点号、状态同一串，紧挨着排）
-   整行只有「时间戳」和「内容」两个 flex 子项，所以行号列跟其他行完全对齐；
-   内容在自己的列里折行，掉下来的点号和 ok 也留在这一列，不会跑到最左边 */
+/* 开机日志：时间戳 + 内容列（内容列里是 文字 + 点号引导线 + 状态）
+   内容列宽度由 JS 按最长的一行算好（--logw），
+   点号填满文字和 ok 之间的空当，ok 因此排成右对齐的一列 */
 .ln.logrow{
   display:flex;
   align-items:baseline;
   column-gap:0;
 }
 .logrow__t{ flex:0 0 10ch; color:var(--dim); }
-.logrow__w{ flex:1 1 auto; min-width:0; }
-.logrow__dots{ color:var(--dim); }
-.logrow__ok{ color:var(--dim); }
+.logrow__w{
+  display:flex;
+  align-items:baseline;
+  column-gap:1ch;
+  flex:0 0 var(--logw, auto);
+  min-width:0;
+}
+.logrow__txt{ flex:0 1 auto; min-width:0; }
+.logrow__dots{
+  flex:1 1 auto; min-width:0;
+  overflow:hidden; white-space:nowrap;
+  color:var(--dim);
+}
+.logrow__ok{ flex:0 0 auto; color:var(--dim); }
+
+/* 段落行（开机白话）：折行时回到段落的缩进列，不掉到最左边
+   缩进量 = 行号列(4ch + 18px) + 段落本身的两格
+   首行用负 text-indent 抵消行号列，折行后的行自然落在正文列上 */
+.ln.para{ padding-left:calc(6ch + 18px); text-indent:calc(-4ch - 18px); }
+
+@media screen and (max-width:639px){
+  /* 窄屏：内容列自适应，点号让位，ok 直接跟在文字后面 */
+  .logrow__w{ flex:1 1 auto; }
+  .logrow__dots{ display:none; }
+  /* 窄屏没有行号列，段落缩进只留正文那 2 个字 */
+  .ln.para{ padding-left:2ch; text-indent:-2ch; }
+}
 .kv{
   display:grid;
   grid-template-columns:max-content minmax(0,1fr);

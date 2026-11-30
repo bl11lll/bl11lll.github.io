@@ -485,8 +485,11 @@
     /* {{n|}} = 缩进注释行（素材说明）：折行时仍跟在原来的位置 */
     var isNote = rawText.indexOf('{{n|}}') >= 0;
     if(isNote){ rawText = rawText.replace('{{n|}}', ''); }
+    /* {{p|}} = 段落行（开机白话）：折行时回到段落缩进那一列 */
+    var isPara = rawText.indexOf('{{p|}}') >= 0;
+    if(isPara){ rawText = rawText.replace('{{p|}}', ''); }
     var el = newLine(isArt ? ('art' + (item.cls ? ' ' + item.cls : ''))
-                        : (isEntry ? 'entry' : (isNote ? 'note' : '')));
+                        : (isEntry ? 'entry' : (isNote ? 'note' : (isPara ? 'para' : ''))));
 
     /* 等宽图形：逐字符打出来（跳过动画时整行给出） */
     if(isArt){
@@ -615,14 +618,19 @@
     return nextSeg();
   }
 
-  /* 开机日志行：时间戳 + 内容（内容里紧跟着进度点和状态）。
-     内容、点号、状态是同一串文字，点号贴着文字排（跟原版一样好看），
-     整行只有两个 flex 子项 → 行号列跟其他行对齐；
-     内容折行时点号和 ok 留在内容这一列，不会掉到最左边 */
+  /* 开机日志行：时间戳 + 内容列。
+     内容列里是「文字 + 点号引导线 + 状态」：
+     点号填满文字和 ok 之间的空当，ok 因此排成右对齐的一列；
+     内容列宽度由 JS 按最长的一行算好（--logw），任何宽度下三行 ok 都对齐。
+     内容列可以自己折行，掉下来的点号和 ok 也留在这列，不会跑到最左边。 */
   function typeLogRow(row, speed){
     var el = newLine('logrow');
+    if(row._colw){ el.style.setProperty('--logw', row._colw); }
     var tEl = document.createElement('span'); tEl.className = 'logrow__t';
     var wEl = document.createElement('span'); wEl.className = 'logrow__w';
+    var txtEl = document.createElement('span'); txtEl.className = 'logrow__txt';
+    var dEl = document.createElement('span'); dEl.className = 'logrow__dots';
+    var kEl = document.createElement('span'); kEl.className = 'logrow__ok';
     el.appendChild(tEl);
     el.appendChild(wEl);
     var chain = Promise.resolve();
@@ -630,22 +638,17 @@
       return typeInto(tEl, row.t, speed);
     });
     chain = chain.then(function(){
-      return typeInto(wEl, row.what + (row.dots ? ' ' : ''), speed);
+      wEl.appendChild(txtEl);
+      return typeInto(txtEl, row.what, speed);
     });
-    if(row.dots){
-      var dEl = document.createElement('span'); dEl.className = 'logrow__dots';
-      chain = chain.then(function(){
-        wEl.appendChild(dEl);
-        return typeInto(dEl, new Array(row.dots + 1).join('.') + (row.ok ? ' ' : ''), speed);
-      });
-    }
-    if(row.ok){
-      var kEl = document.createElement('span'); kEl.className = 'logrow__ok';
-      chain = chain.then(function(){
-        wEl.appendChild(kEl);
-        return typeInto(kEl, row.ok, speed);
-      });
-    }
+    chain = chain.then(function(){
+      wEl.appendChild(dEl);
+      return typeInto(dEl, row._dots ? new Array(row._dots + 1).join('.') : '', speed);
+    });
+    chain = chain.then(function(){
+      wEl.appendChild(kEl);
+      return typeInto(kEl, row.ok || '', speed);
+    });
     return chain;
   }
 
@@ -1565,9 +1568,24 @@
     var chain = Promise.resolve();
     chain = chain.then(function(){
       fast = fastFor(part1);
-      /* 开机日志（四列对齐） */
+      /* 开机日志：点号当引导线，ok 排成右对齐的一列。
+         先按最长的一行算出内容列宽（--logw），每行的点号数 = 列宽 - 文字长。 */
+      var logRows = L('bootlog');
+      var maxLen = 0;
+      logRows.forEach(function(row){
+        var segs = parse(String(row.what || ''));
+        var len = 0;
+        segs.forEach(function(sp){ len += sp.t.length; });
+        row._len = len;
+        if(len > maxLen){ maxLen = len; }
+      });
+      var lead = maxLen + 4;              /* 最长的那行也留 4 个点 */
       var logItems = [];
-      L('bootlog').forEach(function(row){ logItems.push({ logrow: row }); });
+      logRows.forEach(function(row){
+        row._dots = row.ok ? Math.max(0, lead - row._len) : 0;
+        row._colw = (lead + 4) + 'ch';    /* 文字 + 点号 + 空格 + ok(2) */
+        logItems.push({ logrow: row });
+      });
       return printLines(logItems, 10);
     }).then(function(){
       fast = fastFor(part1);

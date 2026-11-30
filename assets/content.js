@@ -218,22 +218,24 @@ window.SITE = {
 
   /* ── 开机日志 ─────────────────────────────────────────────────────── */
   bootlog: {
-    /* 时间戳 / 内容 / 进度点 / 状态：拆成结构化数据，
-       由 app.js 排成对齐的四列，窄屏也不会掉到最左边 */
+    /* 时间戳 / 内容 / 状态：拆成结构化数据，由 app.js 排成对齐的列。
+       点号是「引导线」：数量由 app.js 按最长的一行算出来，
+       填满文字和 ok 之间的空当，所以几行的 ok 正好排成一列。
+       （原来这里写死了每行的点数，改成每行不一样就没法对齐了） */
     en: [
       { t: '[ 0.000 ]', what: 'booting ~/site' },
       { t: '[ 0.113 ]', what: 'kettle on' },
-      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', dots: 13, ok: 'ok' },
-      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', dots: 19, ok: 'ok' },
-      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', dots: 5, ok: 'ok' },
+      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', ok: 'ok' },
+      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', ok: 'ok' },
+      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', ok: 'ok' },
       { t: '[ 0.902 ]', what: 'hi.' }
     ],
     zh: [
       { t: '[ 0.000 ]', what: 'booting ~/site' },
       { t: '[ 0.113 ]', what: 'kettle on' },
-      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', dots: 13, ok: 'ok' },
-      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', dots: 19, ok: 'ok' },
-      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', dots: 5, ok: 'ok' },
+      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', ok: 'ok' },
+      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', ok: 'ok' },
+      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', ok: 'ok' },
       { t: '[ 0.902 ]', what: 'hi.' }
     ]
   },
@@ -242,29 +244,29 @@ window.SITE = {
   boot: {
     en: [
       '',
-      '  Hi. I\'m {{g|Jiarong}}. Welcome to my terminal.',
+      '{{p|}}  Hi. I\'m {{g|Jiarong}}. Welcome to my terminal.',
       '',
-      '  I\'m a Mathematics & Computer Science student, and a keyboardist in a band.',
-      '  I enjoy music and the process of making things—with my hands, a pen, a camera, and in code.',
+      '{{p|}}  I\'m a Mathematics & Computer Science student, and a keyboardist in a band.',
+      '{{p|}}  I enjoy music and the process of making things—with my hands, a pen, a camera, and in code.',
       '',
-      '  GTIIT & Technion, 2023 - 2027. Looking forward to my next step in graduate studies.',
+      '{{p|}}  GTIIT & Technion, 2023 - 2027. Looking forward to my next step in graduate studies.',
       '',
       '',
       '{{profile}}',
-      '  {{d|Type}} {{c|cat README.md}} {{d|for the manual.}}'
+      '{{p|}}  {{d|Type}} {{c|cat README.md}} {{d|for the manual.}}'
     ],
     zh: [
       '',
-      '  (｡･∀･)ﾉﾞ嗨，我是{{g|佳蓉}}。欢迎来到我的终端。',
+      '{{p|}}  (｡･∀･)ﾉﾞ嗨，我是{{g|佳蓉}}。欢迎来到我的终端。',
       '',
-      '  主修数学与计算机科学，同时是一名乐队键盘手。',
-      '  音乐、手工、摄影与代码——喜欢一切关于创造的事物。',
+      '{{p|}}  主修数学与计算机科学，同时是一名乐队键盘手。',
+      '{{p|}}  音乐、手工、摄影与代码——喜欢一切关于创造的事物。',
       '',
-      '  GTIIT & Technion, 2023 - 2027。准备读研中。',
+      '{{p|}}  GTIIT & Technion, 2023 - 2027。准备读研中。',
       '',
       '',
       '{{profile}}',
-      '  {{d|输入}} {{c|cat README.md}} {{d|看使用说明。}}'
+      '{{p|}}  {{d|输入}} {{c|cat README.md}} {{d|看使用说明。}}'
     ]
   },
 
@@ -450,11 +452,11 @@ window.SITE = {
         '  {{a|GTIIT}} & {{a|Technion}} {{d|Joint Dual Degree, 2023 - 2027}}',
         '  Studying in {{c|Shantou}}, originally from {{c|Changzhou}}.',
         '',
-        '  A bit of a goofball who\'s always up to some random, restless tinkering.',
-        '  I constantly oscillate between rigorous mathematical proofs and the',
-        '  "if it runs, it\'s good enough" school of coding. A special thanks to my',
-        '  cat, {{g|Canon}}, for keeping me company through all those late nights',
-        '  spent pulling my hair out.',
+        '{{p|}}  A bit of a goofball who\'s always up to some random, restless tinkering.',
+        '{{p|}}  I constantly oscillate between rigorous mathematical proofs and the',
+        '{{p|}}  "if it runs, it\'s good enough" school of coding. A special thanks to my',
+        '{{p|}}  cat, {{g|Canon}}, for keeping me company through all those late nights',
+        '{{p|}}  spent pulling my hair out.',
         '',
       '  {{d|More:}} {{c|hobbies}} · {{c|contact}}',
       ],
@@ -466,9 +468,9 @@ window.SITE = {
         '  {{a|GTIIT}} & {{a|Technion}} {{d|联合双学位，2023 - 2027}}',
         '  在{{c|汕头}}上学，是个{{c|常州}}人。',
         '',
-        '  不太着调、总爱瞎折腾的贪玩鬼。',
-        '  在严谨的数学证明和“能跑就行”的代码之间反复横跳。',
-        '  感谢我家小猫{{g|佳能}}，在每一个头秃的深夜给予的陪伴。',
+        '{{p|}}  不太着调、总爱瞎折腾的贪玩鬼。',
+        '{{p|}}  在严谨的数学证明和“能跑就行”的代码之间反复横跳。',
+        '{{p|}}  感谢我家小猫{{g|佳能}}，在每一个头秃的深夜给予的陪伴。',
         '',
       '  {{d|继续看：}} {{c|hobbies}} · {{c|contact}}',
       ]
@@ -573,13 +575,13 @@ window.SITE = {
       desc: { en: 'one-liner', zh: '一句话简介' },
       en: [
         '  {{g|----- WHO AM I -----}}',
-        '  I\'m {{g|Jiarong}}. Majoring in Math & CS, minoring in instrument hauling, handcrafting, and cat maintenance. ',
-        '  Exploring the unknown, continuously messing around.'
+        '{{p|}}  I\'m {{g|Jiarong}}. Majoring in Math & CS, minoring in instrument hauling, handcrafting, and cat maintenance. ',
+        '{{p|}}  Exploring the unknown, continuously messing around.'
       ],
       zh: [
         '  {{g|----- 我是谁 -----}}',
-        '  我是{{g|佳蓉}}。主修数学与计算机，辅修乐器搬运、手工制作与猫咪养护。',
-        '  探索未知，持续折腾。'
+        '{{p|}}  我是{{g|佳蓉}}。主修数学与计算机，辅修乐器搬运、手工制作与猫咪养护。',
+        '{{p|}}  探索未知，持续折腾。'
       ]
     },
 
