@@ -847,17 +847,20 @@ body.paper{
 }
 .logrow__ok{ flex:0 0 auto; color:var(--dim); }
 
-/* 段落行（开机白话）：折行时回到段落的缩进列，不掉到最左边
-   缩进量 = 行号列(4ch + 18px) + 段落本身的两格
+/* 段落行（开机白话、README 说明）：折行时回到段落的缩进列，不掉到最左边
+   缩进量 = 行号列(4ch + 18px) + 本行的缩进(--pind，2ch 或 4ch)
    首行用负 text-indent 抵消行号列，折行后的行自然落在正文列上 */
-.ln.para{ padding-left:calc(6ch + 18px); text-indent:calc(-4ch - 18px); }
+.ln.para{
+  padding-left:calc(4ch + 18px + var(--pind, 2ch));
+  text-indent:calc(-4ch - 18px - var(--pind, 2ch));
+}
 
 @media screen and (max-width:639px){
   /* 窄屏：内容列自适应，点号让位，ok 直接跟在文字后面 */
   .logrow__w{ flex:1 1 auto; }
   .logrow__dots{ display:none; }
-  /* 窄屏没有行号列，段落缩进只留正文那 2 个字 */
-  .ln.para{ padding-left:2ch; text-indent:-2ch; }
+  /* 窄屏没有行号列，段落缩进只留正文自己的缩进 */
+  .ln.para{ padding-left:var(--pind, 2ch); text-indent:calc(-1 * var(--pind, 2ch)); }
 }
 .kv{
   display:grid;

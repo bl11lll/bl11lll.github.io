@@ -485,11 +485,17 @@
     /* {{n|}} = 缩进注释行（素材说明）：折行时仍跟在原来的位置 */
     var isNote = rawText.indexOf('{{n|}}') >= 0;
     if(isNote){ rawText = rawText.replace('{{n|}}', ''); }
-    /* {{p|}} = 段落行（开机白话）：折行时回到段落缩进那一列 */
+    /* {{p|}} = 段落行（开机白话、README 说明）：折行时回到段落缩进那一列。
+       缩进量按这一行自己的前导空格算（2 格 / 4 格），写进 --pind 给 CSS 用 */
     var isPara = rawText.indexOf('{{p|}}') >= 0;
-    if(isPara){ rawText = rawText.replace('{{p|}}', ''); }
+    var paraSp = 0;
+    if(isPara){
+      rawText = rawText.replace('{{p|}}', '');
+      paraSp = rawText.match(/^[ \t]*/)[0].length;
+    }
     var el = newLine(isArt ? ('art' + (item.cls ? ' ' + item.cls : ''))
                         : (isEntry ? 'entry' : (isNote ? 'note' : (isPara ? 'para' : ''))));
+    if(isPara){ el.style.setProperty('--pind', paraSp + 'ch'); }
 
     /* 等宽图形：逐字符打出来（跳过动画时整行给出） */
     if(isArt){
