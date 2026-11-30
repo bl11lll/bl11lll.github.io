@@ -218,21 +218,23 @@ window.SITE = {
 
   /* ── 开机日志 ─────────────────────────────────────────────────────── */
   bootlog: {
+    /* 时间戳 / 内容 / 进度点 / 状态：拆成结构化数据，
+       由 app.js 排成对齐的四列，窄屏也不会掉到最左边 */
     en: [
-      '  {{d|[ 0.000 ]}} booting ~/site',
-      '  {{d|[ 0.113 ]}} kettle on',
-      '  {{d|[ 0.247 ]}} loading {{c|profile.json}} {{d|............. ok}}',
-      '  {{d|[ 0.389 ]}} loading {{c|README.md}} {{d|................... ok}}',
-      '  {{d|[ 0.650 ]}} loading {{c|photos/ gallery/ notes.md}} {{d|..... ok}}',
-      '  {{d|[ 0.902 ]}} hi.'
+      { t: '[ 0.000 ]', what: 'booting ~/site' },
+      { t: '[ 0.113 ]', what: 'kettle on' },
+      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', dots: 13, ok: 'ok' },
+      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', dots: 19, ok: 'ok' },
+      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', dots: 5, ok: 'ok' },
+      { t: '[ 0.902 ]', what: 'hi.' }
     ],
     zh: [
-      '  {{d|[ 0.000 ]}} booting ~/site',
-      '  {{d|[ 0.113 ]}} kettle on',
-      '  {{d|[ 0.247 ]}} loading {{c|profile.json}} {{d|............. ok}}',
-      '  {{d|[ 0.389 ]}} loading {{c|README.md}} {{d|................... ok}}',
-      '  {{d|[ 0.650 ]}} loading {{c|photos/ gallery/ notes.md}} {{d|..... ok}}',
-      '  {{d|[ 0.902 ]}} hi.'
+      { t: '[ 0.000 ]', what: 'booting ~/site' },
+      { t: '[ 0.113 ]', what: 'kettle on' },
+      { t: '[ 0.247 ]', what: 'loading {{c|profile.json}}', dots: 13, ok: 'ok' },
+      { t: '[ 0.389 ]', what: 'loading {{c|README.md}}', dots: 19, ok: 'ok' },
+      { t: '[ 0.650 ]', what: 'loading {{c|photos/ gallery/ notes.md}}', dots: 5, ok: 'ok' },
+      { t: '[ 0.902 ]', what: 'hi.' }
     ]
   },
 

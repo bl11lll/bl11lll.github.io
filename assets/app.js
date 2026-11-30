@@ -477,6 +477,7 @@
   function typeLine(item, speed){
     if(item && item.artgroup){ return typeArtGroup(item.artgroup, speed); }
     if(item && item.kvblock){ return typeKvBlock(item.kvblock, speed); }
+    if(item && item.logrow){ return typeLogRow(item.logrow, speed); }
     var isArt = (typeof item === 'object' && item !== null && item.art);
     var rawText = isArt ? '' : String(item);
     /* {{e|}} = 条目行：描述列固定在第 23 列，自动折行也回到这一列 */
@@ -581,6 +582,56 @@
           return step();
         }
         return nextSeg();
+      });
+    });
+    return chain;
+  }
+
+  /* 把一段文字逐字打输出到指定容器 */
+  function typeInto(parent, text, speed){
+    var segs = parse(String(text == null ? '' : text));
+    var spans = segs.map(function(sp){ return buildSeg(sp, ''); });
+    spans.forEach(function(s){ parent.appendChild(s); });
+    if(reduceMotion || fast){
+      spans.forEach(function(s, i){ s.textContent = segs[i].t; });
+      scrollBottom();
+      return Promise.resolve();
+    }
+    var i = 0;
+    function nextSeg(){
+      if(i >= segs.length){ return Promise.resolve(); }
+      var txt = segs[i].t, k = 0;
+      function step(){
+        if(k >= txt.length){ i++; return nextSeg(); }
+        var take = fast ? txt.length - k : 1;
+        spans[i].textContent += txt.slice(k, k + take);
+        k += take;
+        scrollBottom();
+        if(fast){ return step(); }
+        return sleep(speed).then(step);
+      }
+      return step();
+    }
+    return nextSeg();
+  }
+
+  /* 开机日志行：时间戳 / 内容 / 进度点 / 状态 —— 四列对齐，
+     窄屏下内容折行也在自己那一列，不会掉到最左边 */
+  function typeLogRow(row, speed){
+    var el = newLine('logrow');
+    var cells = [
+      { cls: 'logrow__t',    text: row.t },
+      { cls: 'logrow__w',    text: row.what },
+      { cls: 'logrow__dots', text: row.dots ? new Array(row.dots + 1).join('.') : '' },
+      { cls: 'logrow__ok',   text: row.ok || '' }
+    ];
+    var chain = Promise.resolve();
+    cells.forEach(function(c){
+      chain = chain.then(function(){
+        var span = document.createElement('span');
+        span.className = c.cls;
+        el.appendChild(span);
+        return typeInto(span, c.text, speed);
       });
     });
     return chain;
@@ -1502,8 +1553,10 @@
     var chain = Promise.resolve();
     chain = chain.then(function(){
       fast = fastFor(part1);
-      /* 开机日志 */
-      return printLines(L('bootlog'), 10);
+      /* 开机日志（四列对齐） */
+      var logItems = [];
+      L('bootlog').forEach(function(row){ logItems.push({ logrow: row }); });
+      return printLines(logItems, 10);
     }).then(function(){
       fast = fastFor(part1);
       /* 开机头像不上色。恢复强调色：取消下面 accent: true 的注释 */

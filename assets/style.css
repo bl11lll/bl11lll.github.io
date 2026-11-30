@@ -822,6 +822,30 @@ body.paper{
 .c-tiny-c{ font-size:0.78em; color:var(--cyan); letter-spacing:0.02em; }
 
 /* 开机介绍的两列（标签 — 内容）：内容折行也回到自己那一列 */
+
+/* 开机日志：时间戳 / 内容 / 进度点 / 状态 */
+.ln.logrow{
+  display:flex;
+  align-items:baseline;
+  column-gap:1ch;
+  padding-left:2ch;
+}
+.logrow__t{ flex:0 0 11ch; color:var(--dim); }
+.logrow__w{ flex:0 0 33ch; min-width:0; }
+.logrow__dots{
+  flex:1 1 auto; min-width:0;
+  overflow:hidden; white-space:nowrap;
+  text-align:right;
+  color:var(--dim);
+}
+.logrow__ok{ flex:0 0 auto; color:var(--dim); }
+
+@media screen and (max-width:639px){
+  /* 开机日志窄屏：进度点收起来，内容自己换行，不掉到最左 */
+  .ln.logrow{ flex-wrap:wrap; }
+  .logrow__w{ flex:1 1 55%; }
+  .logrow__dots{ display:none; }
+}
 .kv{
   display:grid;
   grid-template-columns:max-content minmax(0,1fr);
@@ -837,3 +861,4 @@ body.paper{
 .kv__v a{ color:var(--cyan); }
 /* 素材说明行：折行时保持折号对齐 */
 .ln.note{ padding-left:4ch; }
+
