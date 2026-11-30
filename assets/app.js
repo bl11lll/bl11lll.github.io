@@ -261,8 +261,8 @@
     /* 宽素材（戴夫 / 星露谷 / 小丑牌）直接显示，不逐字打印 */
     out = out.concat(artBlock(it.lines, '    ', { cls: it.wide ? 'artwrap' : '', instant: !!it.wide }));
     out.push('');
-    out.push('{{n|}}' + '{{d|' + libNote(it) + '}}');
-    if(it.src){ out.push('{{n|}}' + '{{d|src: ' + it.src + '}}'); }
+    out.push('{{n|}}' + '{{d|    ' + libNote(it) + '}}');
+    if(it.src){ out.push('{{n|}}' + '{{d|    src: ' + it.src + '}}'); }
     out.push('');
     return out;
   }
@@ -478,6 +478,7 @@
     if(item && item.artgroup){ return typeArtGroup(item.artgroup, speed); }
     if(item && item.kvblock){ return typeKvBlock(item.kvblock, speed); }
     if(item && item.logrow){ return typeLogRow(item.logrow, speed); }
+    if(item && item.cmd){ return typeCmdRow(item, speed); }
     var isArt = (typeof item === 'object' && item !== null && item.art);
     var rawText = isArt ? '' : String(item);
     /* {{e|}} = 条目行：描述列固定在第 23 列，自动折行也回到这一列 */
@@ -546,6 +547,25 @@
       return step();
     }
     return nextSeg();
+  }
+
+  /* README 的「命令 — 说明」行：
+     命令是固定宽度的一块，说明在它后面的列里排，
+     放不下时说明在自己的列里换行（不会掉到最左边，也不会被切掉） */
+  function typeCmdRow(row, speed){
+    var el = newLine('cmdl');
+    var cEl = document.createElement('span'); cEl.className = 'cmdl__c';
+    var dEl = document.createElement('span'); dEl.className = 'cmdl__d';
+    el.appendChild(cEl);
+    el.appendChild(dEl);
+    var chain = Promise.resolve();
+    chain = chain.then(function(){
+      return typeInto(cEl, row.cmd, speed);
+    });
+    chain = chain.then(function(){
+      return typeInto(dEl, row.desc || '', speed);
+    });
+    return chain;
   }
 
   /* 两列网格（开机介绍的“标签 — 内容”）：

@@ -865,19 +865,60 @@ body.paper{
   /* 窄屏没有行号列，段落缩进只留正文自己的缩进 */
   .ln.para{ padding-left:var(--pind, 2ch); text-indent:calc(-1 * var(--pind, 2ch)); }
 }
+/* 两列块（自我介绍）：左边距要让开行号列，
+   标签不能落在行号那一列里 */
 .kv{
   display:grid;
   grid-template-columns:max-content minmax(0,1fr);
   column-gap:2ch;
   row-gap:1px;
   margin:2px 0 6px;
-  padding-left:2ch;
+  padding-left:calc(4ch + 18px);
   font:inherit;
   color:inherit;
 }
 .kv__k{ color:var(--dim); white-space:nowrap; }
 .kv__v{ min-width:0; }
 .kv__v a{ color:var(--cyan); }
-/* 素材说明行：折行时保持折号对齐 */
-.ln.note{ padding-left:4ch; }
+/* 素材说明行：折行时保持折号对齐；
+   左边距要算上行号列，行号才会留在行号那一列
+   （说明文字自带 4 格缩进，折行后仍对齐到说明列） */
+.ln.note{
+  padding-left:calc(4ch + 18px + 4ch);
+  text-indent:calc(-8ch - 18px);
+}
+
+/* README 的「命令 — 说明」行：命令是固定宽度的一块，
+   说明跟在后面并在自己的列里换行（折行后仍对齐到说明列）
+   悬挂缩进：首行用负 text-indent 把行号列和命令块一起拉回来，
+   折行后的行落在说明列上 */
+.ln.cmdl{
+  padding-left:calc(4ch + 18px + 25ch);
+  text-indent:calc(-4ch - 18px - 25ch);
+}
+.ln.cmdl .cmdl__c{
+  display:inline-block;
+  width:25ch;
+  padding-left:4ch;
+  vertical-align:top;
+  text-indent:0;            /* inline-block 会继承外层的负 text-indent，不清零会被推出屏幕 */
+}
+.ln.cmdl .cmdl__d{ min-width:0; text-indent:0; }
+
+/* ── 窄屏覆盖：必须放在上面所有基础规则之后 ─────────────────────── */
+@media screen and (max-width:639px){
+  /* 素材说明行没有行号列，正文缩进 4 格 */
+  .ln.note{ padding-left:4ch; text-indent:-4ch; }
+  /* 两列块（自我介绍）：没有行号列，左边距归零 */
+  .kv{ padding-left:0; }
+  /* README 的「命令 — 说明」两列：命令列按内容宽度，说明列占剩下的 */
+  .ln.cmdl{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    column-gap:2ch;
+    padding-left:2ch;
+    text-indent:0;
+  }
+  .ln.cmdl .cmdl__c{ width:auto; padding-left:0; white-space:nowrap; }
+}
 
