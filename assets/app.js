@@ -615,25 +615,37 @@
     return nextSeg();
   }
 
-  /* 开机日志行：时间戳 / 内容 / 进度点 / 状态 —— 四列对齐，
-     窄屏下内容折行也在自己那一列，不会掉到最左边 */
+  /* 开机日志行：时间戳 + 内容（内容里紧跟着进度点和状态）。
+     内容、点号、状态是同一串文字，点号贴着文字排（跟原版一样好看），
+     整行只有两个 flex 子项 → 行号列跟其他行对齐；
+     内容折行时点号和 ok 留在内容这一列，不会掉到最左边 */
   function typeLogRow(row, speed){
     var el = newLine('logrow');
-    var cells = [
-      { cls: 'logrow__t',    text: row.t },
-      { cls: 'logrow__w',    text: row.what },
-      { cls: 'logrow__dots', text: row.dots ? new Array(row.dots + 1).join('.') : '' },
-      { cls: 'logrow__ok',   text: row.ok || '' }
-    ];
+    var tEl = document.createElement('span'); tEl.className = 'logrow__t';
+    var wEl = document.createElement('span'); wEl.className = 'logrow__w';
+    el.appendChild(tEl);
+    el.appendChild(wEl);
     var chain = Promise.resolve();
-    cells.forEach(function(c){
-      chain = chain.then(function(){
-        var span = document.createElement('span');
-        span.className = c.cls;
-        el.appendChild(span);
-        return typeInto(span, c.text, speed);
-      });
+    chain = chain.then(function(){
+      return typeInto(tEl, row.t, speed);
     });
+    chain = chain.then(function(){
+      return typeInto(wEl, row.what + (row.dots ? ' ' : ''), speed);
+    });
+    if(row.dots){
+      var dEl = document.createElement('span'); dEl.className = 'logrow__dots';
+      chain = chain.then(function(){
+        wEl.appendChild(dEl);
+        return typeInto(dEl, new Array(row.dots + 1).join('.') + (row.ok ? ' ' : ''), speed);
+      });
+    }
+    if(row.ok){
+      var kEl = document.createElement('span'); kEl.className = 'logrow__ok';
+      chain = chain.then(function(){
+        wEl.appendChild(kEl);
+        return typeInto(kEl, row.ok, speed);
+      });
+    }
     return chain;
   }
 
