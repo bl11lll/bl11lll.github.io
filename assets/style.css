@@ -865,18 +865,21 @@ body.paper{
   /* 窄屏没有行号列，段落缩进只留正文自己的缩进 */
   .ln.para{ padding-left:var(--pind, 2ch); text-indent:calc(-1 * var(--pind, 2ch)); }
 }
-/* 两列块（自我介绍）：左边距要让开行号列，
-   标签不能落在行号那一列里 */
-.kv{
-  display:grid;
-  grid-template-columns:max-content minmax(0,1fr);
-  column-gap:2ch;
-  row-gap:1px;
-  margin:2px 0 6px;
-  padding-left:calc(4ch + 18px);
-  font:inherit;
-  color:inherit;
+/* 自我介绍的两列行（标签 — 内容）：
+   每个标签一行（自带行号），标签是固定宽度的一块（--kw 由 JS 按最长标签算），
+   内容在它后面的列里排，放不下时在自己的列里换行 */
+.ln.kvrow{
+  padding-left:calc(4ch + 18px + var(--kw, 18ch));
+  text-indent:calc(-4ch - 18px - var(--kw, 18ch));
 }
+.ln.kvrow .cmdl__c{
+  display:inline-block;
+  width:var(--kw, 18ch);
+  text-indent:0;            /* inline-block 会继承外层的负 text-indent，不清零会被推出屏幕 */
+  color:var(--dim);
+  white-space:nowrap;
+}
+.ln.kvrow .cmdl__d{ min-width:0; text-indent:0; }
 .kv__k{ color:var(--dim); white-space:nowrap; }
 .kv__v{ min-width:0; }
 .kv__v a{ color:var(--cyan); }
@@ -910,7 +913,7 @@ body.paper{
   /* 素材说明行没有行号列，正文缩进 4 格 */
   .ln.note{ padding-left:4ch; text-indent:-4ch; }
   /* 两列块（自我介绍）：没有行号列，左边距归零 */
-  .kv{ padding-left:0; }
+  .ln.kvrow{ padding-left:var(--kw, 18ch); text-indent:calc(-1 * var(--kw, 18ch)); }
   /* README 的「命令 — 说明」两列：命令列按内容宽度，说明列占剩下的 */
   .ln.cmdl{
     display:grid;

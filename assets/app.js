@@ -568,49 +568,39 @@
     return chain;
   }
 
-  /* 两列网格（开机介绍的“标签 — 内容”）：
-     标签列和内容列分开置，内容折行也回到自己那一列，
-     任何宽度都不会乱。 */
+  /* 自我介绍的两列（标签 — 内容）：
+     每个标签一行（.ln，自带行号），标签是固定宽度的一块，
+     内容在它后面的列里排，放不下时在自己的列里换行。
+     标签列宽按最长标签算（中文按两格宽），写进 --kw 给 CSS 用。 */
   function typeKvBlock(rows, speed){
     if(!rows || !rows.length){ return Promise.resolve(); }
-    var box = document.createElement('div');
-    box.className = 'kv';
-    contentEl.appendChild(box);
-    scrollBottom();
+    function widthOf(str){
+      var s = String(str || ''), w = 0;
+      for(var i = 0; i < s.length; i++){
+        w += (s.charCodeAt(i) > 0x2E80) ? 2 : 1;   /* 中文按两格 */
+      }
+      return w;
+    }
+    var maxW = 0;
+    rows.forEach(function(row){
+      var w = widthOf(row.k);
+      if(w > maxW){ maxW = w; }
+    });
+    var colW = maxW + 2;
     var chain = Promise.resolve();
     rows.forEach(function(row){
       chain = chain.then(function(){
+        var el = newLine('kvrow');
+        el.style.setProperty('--kw', colW + 'ch');
         var k = document.createElement('span');
-        k.className = 'kv__k';
-        k.textContent = row.k || '';
+        k.className = 'cmdl__c kv__k';
         var v = document.createElement('span');
-        v.className = 'kv__v';
-        box.appendChild(k);
-        box.appendChild(v);
-        var segs = parse(String(row.v || ''));
-        var spans = segs.map(function(sp){ return buildSeg(sp, ''); });
-        spans.forEach(function(s){ v.appendChild(s); });
-        if(reduceMotion || fast){
-          spans.forEach(function(sp, i){ sp.textContent = segs[i].t; });
-          scrollBottom();
-          return Promise.resolve();
-        }
-        var i = 0;
-        function nextSeg(){
-          if(i >= segs.length){ return Promise.resolve(); }
-          var txt = segs[i].t, k2 = 0;
-          function step(){
-            if(k2 >= txt.length){ i++; return nextSeg(); }
-            var take = fast ? txt.length - k2 : 1;
-            spans[i].textContent += txt.slice(k2, k2 + take);
-            k2 += take;
-            scrollBottom();
-            if(fast){ return step(); }
-            return sleep(speed).then(step);
-          }
-          return step();
-        }
-        return nextSeg();
+        v.className = 'cmdl__d kv__v';
+        el.appendChild(k);
+        el.appendChild(v);
+        return typeInto(k, row.k || '', speed).then(function(){
+          return typeInto(v, row.v || '', speed);
+        });
       });
     });
     return chain;
